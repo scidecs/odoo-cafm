@@ -95,7 +95,7 @@
                     <field name="id" invisible="1"/>
                     <field name="late" invisible="1"/>
                     <field name="my_timer" invisible="1"/>
-                    <field name="can_plan" invisible="1"/>
+                    <field name="can_plan" invisible="1"/><field name="contract_cover" invisible="1"/>
                     <field name="in_warranty" invisible="1"/>
                     <field name="company_id" invisible="1"/>
                     <field name="currency_id" invisible="1"/>
@@ -121,6 +121,7 @@
                             <field name="helper_ids" widget="many2many_avatar_user" options="{'no_create': True}" readonly="not can_plan or state in ('closed', 'cancelled')" groups="scidecs_cafm.group_cafm_technician"/>
                             <field name="contractor_id" options="{'no_create': True}" readonly="not can_plan or state in ('closed', 'cancelled')" groups="scidecs_cafm.group_cafm_technician"/>
                             <field name="contract_id" invisible="not contract_id" groups="scidecs_cafm.group_cafm_technician"/>
+                            <field name="contract_cover" invisible="not contract_cover" groups="scidecs_cafm.group_cafm_technician"/>
                             <field name="worker_ids" widget="many2many_tags" options="{'no_create': True}" invisible="not contractor_id" readonly="not can_plan or state in ('closed', 'cancelled')" groups="scidecs_cafm.group_cafm_technician"/>
                         </group>
                         <group string="Reported">

@@ -6,7 +6,8 @@
 CAFM Facility Management
 ========================
 Buildings, spaces and equipment, requests by QR code, work orders with targets in working hours, planned maintenance by date
-and meter, a phone page for technicians, contractors with their papers, parts from stock, and costs by building.
+and meter, a phone page for technicians, contractors with AMC contracts and papers, parts from stock,
+and costs by building. For office parks, malls, hospitals and housing societies.
 Free, for Odoo 17, 18, 19 and 20, Community and Enterprise.
 """,
     "version": "19.0.1.0.0",

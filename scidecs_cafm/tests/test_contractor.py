@@ -50,6 +50,9 @@ class TestContractor(CafmCase):
         wide = Contract.create({"name": "All", "contractor_id": self.contractor.id, "start_on": self._day(-10), "end_on": self._day(100)})
         order = self._order(contractor_id=self.contractor.id)
         self.assertEqual(order.contract_id, wide)
+        self.assertFalse(order.contract_cover)
+        wide.cover = "full"
+        self.assertEqual(order.with_user(self.tech).contract_cover, "full")
         exact = Contract.create({"name": "Cooler", "contractor_id": self.contractor.id, "start_on": self._day(-10), "end_on": self._day(100), "equipment_ids": [(6, 0, self.unit.ids)]})
         self.assertEqual(self._order(contractor_id=self.contractor.id).contract_id, exact)
         self.assertEqual(self._order(contractor_id=self.contractor.id, equipment_id=self.generator.id).contract_id, wide)

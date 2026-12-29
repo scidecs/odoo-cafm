@@ -9,7 +9,8 @@ Enterprise. Published by [Scidecs](https://www.scidecs.com).
 Copy `scidecs_cafm` into your addons folder, restart Odoo, update the apps list and install **CAFM Facility Management**. Inventory and
 Purchase are installed with it. The user *Administrator* becomes *Facilities: Manager*. Give the roles to others in their user form.
 
-To look around first, open **Configuration > Example Building** and load the invented site. The same screen removes it.
+To look around first, open **Configuration > Example Building** and load the invented site: an office tower, a housing society and shops in
+India, with lifts, a DG set, HVAC, STP, WTP and fire systems. Its prices are meant as rupees. The same screen removes it.
 
 ## From the request to the cost
 
@@ -40,6 +41,7 @@ To look around first, open **Configuration > Example Building** and load the inv
 - A plan makes no second order while the last one is open. Several missed dates make one order.
 - By date and by meter: whichever comes first, and that visit counts for both. A replaced meter keeps the amount that was left.
 - A contractor or crew member whose needed papers are not valid on the day of the work can't be put on a job, except by a manager. That is noted on the order.
+- A contract says whether parts are charged (AMC) or included (comprehensive), and the work order shows it. It is information: costs are counted as entered.
 - A stocked part leaves the stock once, with its cost of that moment. Lines of a purchase order that go into stock don't count as cost of the work order, and a part bought for the order that is not kept in stock costs only once.
 - The public pages show the place, the kind of problem, times and status. No names of staff, notes, photos or costs.
 
@@ -52,6 +54,8 @@ To look around first, open **Configuration > Example Building** and load the inv
 - The phone page offers the parts that are in the store of the site. Other parts are added in Odoo.
 - A photo and a signature are possible for every job, but the app doesn't insist on them.
 - Contractors have no login. A coordinator records their work.
+- The app knows no legal rules. You enter the certificates that apply to you with their expiry dates. Those in the example are made up.
+- Taxes on purchase orders are the ones you set in Odoo.
 - The signature is a drawing with a typed name.
 - The equipment list is separate from Odoo's Maintenance app.
 - No leases, rent, visitors, floor plans or sensors.

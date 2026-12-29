@@ -88,7 +88,7 @@
                         <group><field name="service_ids" widget="many2many_tags"/><field name="company_id" groups="base.group_multi_company"/></group>
                     </group>
                     <notebook>
-                        <page string="Contracts"><field name="contract_ids"><list><field name="name"/><field name="start_on"/><field name="end_on"/><field name="state" widget="badge" decoration-success="state == 'running'" decoration-warning="state == 'ending'" decoration-danger="state == 'ended'"/></list></field></page>
+                        <page string="Contracts"><field name="contract_ids"><list><field name="name"/><field name="cover"/><field name="start_on"/><field name="end_on"/><field name="state" widget="badge" decoration-success="state == 'running'" decoration-warning="state == 'ending'" decoration-danger="state == 'ended'"/></list></field></page>
                         <page string="Crew"><field name="worker_ids"><list><field name="name"/><field name="trade"/><field name="phone"/><field name="papers_ok"/></list>
                             <form><group><group><field name="name"/><field name="trade"/></group><group><field name="phone"/><field name="id_number" groups="scidecs_cafm.group_cafm_coordinator"/></group></group>
                                 <field name="document_ids"><list editable="bottom"><field name="name"/><field name="number"/><field name="expires_on"/><field name="needed"/><field name="state"/></list></field></form></field></page>
@@ -106,7 +106,7 @@
     </record>
     <record id="view_cafm_contract_list" model="ir.ui.view">
         <field name="name">cafm.contract.list</field><field name="model">cafm.contract</field>
-        <field name="arch" type="xml"><list><field name="name"/><field name="contractor_id"/><field name="service_ids" widget="many2many_tags" optional="show"/><field name="start_on"/><field name="end_on"/><field name="notice_on"/><field name="currency_id" column_invisible="1"/>
+        <field name="arch" type="xml"><list><field name="name"/><field name="contractor_id"/><field name="service_ids" widget="many2many_tags" optional="show"/><field name="cover" optional="show"/><field name="start_on"/><field name="end_on"/><field name="notice_on"/><field name="currency_id" column_invisible="1"/>
             <field name="value" groups="scidecs_cafm.group_cafm_manager"/><field name="state" widget="badge" decoration-success="state == 'running'" decoration-warning="state == 'ending'" decoration-danger="state == 'ended'"/></list></field>
     </record>
     <record id="view_cafm_contract_form" model="ir.ui.view">
@@ -115,10 +115,10 @@
             <form>
                 <sheet>
                     <field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/>
-                    <div class="oe_title"><h1><field name="name" placeholder="For example Lift maintenance 2027"/></h1></div>
+                    <div class="oe_title"><h1><field name="name" placeholder="For example Lift AMC 2027"/></h1></div>
                     <group>
                         <group><field name="contractor_id"/><field name="start_on"/><field name="end_on"/><field name="notice_days"/><field name="notice_on"/><field name="state"/></group>
-                        <group><field name="site_ids" widget="many2many_tags"/><field name="service_ids" widget="many2many_tags"/><field name="value" groups="scidecs_cafm.group_cafm_manager"/><label for="visits_done"/><div><field name="visits_done" class="oe_inline"/> of <field name="visits" class="oe_inline"/> a year</div>
+                        <group><field name="site_ids" widget="many2many_tags"/><field name="service_ids" widget="many2many_tags"/><field name="cover"/><field name="value" groups="scidecs_cafm.group_cafm_manager"/><label for="visits_done"/><div><field name="visits_done" class="oe_inline"/> of <field name="visits" class="oe_inline"/> a year</div>
                             <field name="file" filename="file_name"/><field name="file_name" invisible="1"/></group>
                     </group>
                     <notebook>

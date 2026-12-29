@@ -13,18 +13,21 @@
     <record id="service_clean" model="cafm.service"><field name="name">Cleaning</field><field name="sequence">70</field></record>
     <record id="service_other" model="cafm.service"><field name="name">Something else</field><field name="sequence">90</field></record>
 
-    <record id="category_air" model="cafm.equipment.category"><field name="name">Air conditioner</field><field name="service_id" ref="service_air"/></record>
+    <record id="category_air" model="cafm.equipment.category"><field name="name">Air conditioning (HVAC)</field><field name="service_id" ref="service_air"/></record>
     <record id="category_boiler" model="cafm.equipment.category"><field name="name">Boiler and water heater</field><field name="service_id" ref="service_air"/></record>
-    <record id="category_generator" model="cafm.equipment.category"><field name="name">Generator</field><field name="service_id" ref="service_electric"/></record>
+    <record id="category_generator" model="cafm.equipment.category"><field name="name">Generator (DG set)</field><field name="service_id" ref="service_electric"/></record>
     <record id="category_panel" model="cafm.equipment.category"><field name="name">Electrical panel</field><field name="service_id" ref="service_electric"/></record>
     <record id="category_pump" model="cafm.equipment.category"><field name="name">Pump</field><field name="service_id" ref="service_water"/></record>
+    <record id="category_treatment" model="cafm.equipment.category"><field name="name">Water treatment (STP, WTP)</field><field name="service_id" ref="service_water"/></record>
     <record id="category_lift" model="cafm.equipment.category"><field name="name">Lift</field><field name="service_id" ref="service_lift"/></record>
-    <record id="category_fire" model="cafm.equipment.category"><field name="name">Fire alarm and extinguisher</field><field name="service_id" ref="service_fire"/></record>
+    <record id="category_fire" model="cafm.equipment.category"><field name="name">Fire alarm, pump and extinguisher</field><field name="service_id" ref="service_fire"/></record>
 
     <record id="type_office" model="cafm.space.type"><field name="name">Office</field></record>
     <record id="type_meeting" model="cafm.space.type"><field name="name">Meeting room</field></record>
     <record id="type_home" model="cafm.space.type"><field name="name">Apartment</field></record>
     <record id="type_shop" model="cafm.space.type"><field name="name">Shop</field></record>
+    <record id="type_ward" model="cafm.space.type"><field name="name">Ward or patient room</field></record>
+    <record id="type_parking" model="cafm.space.type"><field name="name">Parking</field></record>
     <record id="type_shared" model="cafm.space.type"><field name="name">Shared area</field></record>
     <record id="type_toilet" model="cafm.space.type"><field name="name">Toilet</field></record>
     <record id="type_plant" model="cafm.space.type"><field name="name">Plant room</field></record>
@@ -51,6 +54,12 @@
         <field name="name">Generator, regular service</field>
         <field name="point_ids" eval="[(0, 0, {'sequence': 1, 'name': 'Oil and oil filter changed'}), (0, 0, {'sequence': 2, 'name': 'Coolant level and leaks'}), (0, 0, {'sequence': 3, 'name': 'Fuel filter and fuel lines'}),
             (0, 0, {'sequence': 4, 'name': 'Battery voltage', 'kind': 'number', 'unit': 'V', 'limited': True, 'low': 12.4, 'high': 14.4}), (0, 0, {'sequence': 5, 'name': 'Test run under load'})]"/>
+    </record>
+    <record id="checklist_treatment" model="cafm.checklist">
+        <field name="name">Water treatment plant, round</field>
+        <field name="point_ids" eval="[(0, 0, {'sequence': 1, 'name': 'Pumps and blowers run, no unusual noise'}), (0, 0, {'sequence': 2, 'name': 'No leaks, no overflow'}),
+            (0, 0, {'sequence': 3, 'name': 'pH, treated water', 'kind': 'number', 'unit': 'pH'}), (0, 0, {'sequence': 4, 'name': 'Flow meter', 'kind': 'number', 'unit': 'm³'}),
+            (0, 0, {'sequence': 5, 'name': 'Remarks', 'kind': 'text', 'required': False})]"/>
     </record>
     <record id="checklist_round" model="cafm.checklist">
         <field name="name">Walk through the building</field>

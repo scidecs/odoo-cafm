@@ -18,7 +18,7 @@ class TestExample(TransactionCase):
         every = lambda: {model: self.env[model].with_context(active_test=False).search_count([]) for model in models}
         before = every()
         self.example.action_load()
-        orders = self.env["cafm.order"].search([("site_id.code", "=", "EX-HP")])
+        orders = self.env["cafm.order"].search([("site_id.code", "=", "EX-TL")])
         self.assertGreater(len(orders), 40)
         self.assertEqual(set(orders.mapped("state")), {"new", "assigned", "progress", "hold", "done", "closed"})
         self.assertEqual({"met", "missed"}, set(orders.filtered("completion_result").mapped("completion_result")))

@@ -63,6 +63,7 @@ class CafmOrder(models.Model):
     helper_ids = fields.Many2many("res.users", "cafm_order_helper_rel", "order_id", "user_id", string="Helpers", domain=[("share", "=", False)])
     contractor_id = fields.Many2one("cafm.contractor", index=True, tracking=True, ondelete="restrict", domain="[('company_id', '=', company_id)]")
     contract_id = fields.Many2one("cafm.contract", string="Under Contract", readonly=True, copy=False, ondelete="set null")
+    contract_cover = fields.Selection(related="contract_id.cover", string="Contract Covers")
     worker_ids = fields.Many2many("cafm.worker", string="Crew", domain="[('contractor_id', '=', contractor_id)]")
     visit_on = fields.Datetime(string="Visit Planned For", tracking=True)
 

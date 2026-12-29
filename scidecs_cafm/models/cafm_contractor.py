@@ -84,6 +84,7 @@ class CafmContract(models.Model):
     end_on = fields.Date(string="End", required=True, tracking=True)
     notice_days = fields.Integer(string="Notice (Days)", default=60, help="The site manager is reminded so many days before the end.")
     notice_on = fields.Date(compute="_compute_notice_on", store=True, string="Decide Before")
+    cover = fields.Selection([("labour", "Work Only, Parts Charged"), ("full", "Comprehensive, Parts Included")], string="Covers", help="An AMC often covers the visits and the work only. A comprehensive one covers the parts too.")
     value = fields.Monetary(string="Value per Year", groups=MANAGER)
     site_ids = fields.Many2many("cafm.site", string="Sites", domain="[('company_id', '=', company_id)]")
     service_ids = fields.Many2many("cafm.service", string="Kinds of Work")

@@ -17,7 +17,7 @@
                     </div>
                     <field name="active" invisible="1"/>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
-                    <div class="oe_title"><h1><field name="name" placeholder="For example Harbour Park"/></h1></div>
+                    <div class="oe_title"><h1><field name="name" placeholder="For example Tamarind Lane Park"/></h1></div>
                     <group>
                         <group><field name="code"/><field name="street"/><field name="city"/><field name="phone" widget="phone"/><field name="manager_id" widget="many2one_avatar_user"/></group>
                         <group><field name="calendar_id"/><field name="tz"/><field name="location_id" groups="stock.group_stock_user"/><field name="company_id" groups="base.group_multi_company"/><field name="company_id" invisible="1"/></group>
@@ -77,7 +77,7 @@
                     </div>
                     <field name="active" invisible="1"/><field name="currency_id" invisible="1"/><field name="company_id" invisible="1"/>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
-                    <div class="oe_title"><h1><field name="name" placeholder="For example North Tower"/></h1></div>
+                    <div class="oe_title"><h1><field name="name" placeholder="For example Tower A"/></h1></div>
                     <group>
                         <group><field name="code"/><field name="site_id"/><field name="usage"/></group>
                         <group><field name="area"/><field name="year_built"/><field name="cost_year" groups="scidecs_cafm.group_cafm_manager"/><field name="qr_url" widget="CopyClipboardChar" groups="scidecs_cafm.group_cafm_technician"/></group>
@@ -196,7 +196,7 @@
                             <list editable="top"><field name="read_on" readonly="id"/><field name="value" readonly="id"/><field name="new_meter" readonly="id"/><field name="user_id" optional="show"/><field name="order_id" optional="show"/><field name="id" column_invisible="1"/></list></field></page>
                         <page string="Papers" groups="scidecs_cafm.group_cafm_technician"><field name="document_ids" context="{'default_equipment_id': id, 'default_needed': False}">
                             <list decoration-danger="state == 'expired'" decoration-warning="state == 'soon'"><field name="name"/><field name="number"/><field name="expires_on"/><field name="state"/></list></field></page>
-                        <page string="Contracts" groups="scidecs_cafm.group_cafm_technician"><field name="contract_ids" readonly="1"><list><field name="name"/><field name="contractor_id"/><field name="end_on"/><field name="state"/></list></field></page>
+                        <page string="Contracts" groups="scidecs_cafm.group_cafm_technician"><field name="contract_ids" readonly="1"><list><field name="name"/><field name="contractor_id"/><field name="cover"/><field name="end_on"/><field name="state"/></list></field></page>
                         <page string="Components" invisible="not child_ids"><field name="child_ids" readonly="1"><list><field name="code"/><field name="name"/><field name="state"/></list></field></page>
                         <page string="Notes"><field name="note"/></page>
                     </notebook>
