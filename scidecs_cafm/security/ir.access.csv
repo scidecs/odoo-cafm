@@ -1,2 +1,97 @@
 id,name,model_id,group_id/id,operation,domain
 access_cafm_usage_settings,cafm.usage.settings,cafm.usage.settings,base.group_system,crud,
+access_cafm_site_requester,cafm.site requester,cafm.site,scidecs_cafm.group_cafm_requester,r,
+access_cafm_site_coordinator,cafm.site coordinator,cafm.site,scidecs_cafm.group_cafm_coordinator,cru,
+access_cafm_site_manager,cafm.site manager,cafm.site,scidecs_cafm.group_cafm_manager,crud,
+access_cafm_building_requester,cafm.building requester,cafm.building,scidecs_cafm.group_cafm_requester,r,
+access_cafm_building_coordinator,cafm.building coordinator,cafm.building,scidecs_cafm.group_cafm_coordinator,cru,
+access_cafm_building_manager,cafm.building manager,cafm.building,scidecs_cafm.group_cafm_manager,crud,
+access_cafm_floor_requester,cafm.floor requester,cafm.floor,scidecs_cafm.group_cafm_requester,r,
+access_cafm_floor_coordinator,cafm.floor coordinator,cafm.floor,scidecs_cafm.group_cafm_coordinator,cru,
+access_cafm_floor_manager,cafm.floor manager,cafm.floor,scidecs_cafm.group_cafm_manager,crud,
+access_cafm_space_requester,cafm.space requester,cafm.space,scidecs_cafm.group_cafm_requester,r,
+access_cafm_space_coordinator,cafm.space coordinator,cafm.space,scidecs_cafm.group_cafm_coordinator,cru,
+access_cafm_space_manager,cafm.space manager,cafm.space,scidecs_cafm.group_cafm_manager,crud,
+access_cafm_equipment_requester,cafm.equipment requester,cafm.equipment,scidecs_cafm.group_cafm_requester,r,
+access_cafm_equipment_coordinator,cafm.equipment coordinator,cafm.equipment,scidecs_cafm.group_cafm_coordinator,cru,
+access_cafm_equipment_manager,cafm.equipment manager,cafm.equipment,scidecs_cafm.group_cafm_manager,crud,
+access_cafm_space_type_requester,cafm.space.type requester,cafm.space.type,scidecs_cafm.group_cafm_requester,r,
+access_cafm_space_type_coordinator,cafm.space.type coordinator,cafm.space.type,scidecs_cafm.group_cafm_coordinator,cru,
+access_cafm_space_type_manager,cafm.space.type manager,cafm.space.type,scidecs_cafm.group_cafm_manager,crud,
+access_cafm_equipment_category_requester,cafm.equipment.category requester,cafm.equipment.category,scidecs_cafm.group_cafm_requester,r,
+access_cafm_equipment_category_coordinator,cafm.equipment.category coordinator,cafm.equipment.category,scidecs_cafm.group_cafm_coordinator,cru,
+access_cafm_equipment_category_manager,cafm.equipment.category manager,cafm.equipment.category,scidecs_cafm.group_cafm_manager,crud,
+access_cafm_service_requester,cafm.service requester,cafm.service,scidecs_cafm.group_cafm_requester,r,
+access_cafm_service_coordinator,cafm.service coordinator,cafm.service,scidecs_cafm.group_cafm_coordinator,cru,
+access_cafm_service_manager,cafm.service manager,cafm.service,scidecs_cafm.group_cafm_manager,crud,
+access_cafm_team_technician,cafm.team technician,cafm.team,scidecs_cafm.group_cafm_technician,r,
+access_cafm_team_manager,cafm.team manager,cafm.team,scidecs_cafm.group_cafm_manager,crud,
+access_cafm_target_technician,cafm.target technician,cafm.target,scidecs_cafm.group_cafm_technician,r,
+access_cafm_target_manager,cafm.target manager,cafm.target,scidecs_cafm.group_cafm_manager,crud,
+access_cafm_hold_reason_technician,cafm.hold.reason technician,cafm.hold.reason,scidecs_cafm.group_cafm_technician,r,
+access_cafm_hold_reason_manager,cafm.hold.reason manager,cafm.hold.reason,scidecs_cafm.group_cafm_manager,crud,
+access_cafm_checklist_technician,cafm.checklist technician,cafm.checklist,scidecs_cafm.group_cafm_technician,r,
+access_cafm_checklist_coordinator,cafm.checklist coordinator,cafm.checklist,scidecs_cafm.group_cafm_coordinator,crud,
+access_cafm_checklist_point_technician,cafm.checklist.point technician,cafm.checklist.point,scidecs_cafm.group_cafm_technician,r,
+access_cafm_checklist_point_coordinator,cafm.checklist.point coordinator,cafm.checklist.point,scidecs_cafm.group_cafm_coordinator,crud,
+access_cafm_plan_technician,cafm.plan technician,cafm.plan,scidecs_cafm.group_cafm_technician,r,
+access_cafm_plan_coordinator,cafm.plan coordinator,cafm.plan,scidecs_cafm.group_cafm_coordinator,crud,
+access_cafm_plan_line_technician,cafm.plan.line technician,cafm.plan.line,scidecs_cafm.group_cafm_technician,r,
+access_cafm_plan_line_coordinator,cafm.plan.line coordinator,cafm.plan.line,scidecs_cafm.group_cafm_coordinator,crud,
+access_cafm_plan_part_technician,cafm.plan.part technician,cafm.plan.part,scidecs_cafm.group_cafm_technician,r,
+access_cafm_plan_part_coordinator,cafm.plan.part coordinator,cafm.plan.part,scidecs_cafm.group_cafm_coordinator,crud,
+access_cafm_contractor_technician,cafm.contractor technician,cafm.contractor,scidecs_cafm.group_cafm_technician,r,
+access_cafm_contractor_coordinator,cafm.contractor coordinator,cafm.contractor,scidecs_cafm.group_cafm_coordinator,crud,
+access_cafm_worker_technician,cafm.worker technician,cafm.worker,scidecs_cafm.group_cafm_technician,r,
+access_cafm_worker_coordinator,cafm.worker coordinator,cafm.worker,scidecs_cafm.group_cafm_coordinator,crud,
+access_cafm_contract_technician,cafm.contract technician,cafm.contract,scidecs_cafm.group_cafm_technician,r,
+access_cafm_contract_coordinator,cafm.contract coordinator,cafm.contract,scidecs_cafm.group_cafm_coordinator,crud,
+access_cafm_document_technician,cafm.document technician,cafm.document,scidecs_cafm.group_cafm_technician,r,
+access_cafm_document_coordinator,cafm.document coordinator,cafm.document,scidecs_cafm.group_cafm_coordinator,crud,
+access_cafm_meter_technician,cafm.meter technician,cafm.meter,scidecs_cafm.group_cafm_technician,cr,
+access_cafm_meter_coordinator,cafm.meter coordinator,cafm.meter,scidecs_cafm.group_cafm_coordinator,crud,
+access_cafm_order_requester,cafm.order requester,cafm.order,scidecs_cafm.group_cafm_requester,cr,"[('requested_by_id', '=', user.id)]"
+access_cafm_order_technician,cafm.order technician,cafm.order,scidecs_cafm.group_cafm_technician,cru,"['|', '|', ('technician_id', '=', user.id), ('helper_ids', 'in', user.id), ('team_id.member_ids', 'in', user.id)]"
+access_cafm_order_coordinator,cafm.order coordinator,cafm.order,scidecs_cafm.group_cafm_coordinator,cru,
+access_cafm_order_manager,cafm.order manager,cafm.order,scidecs_cafm.group_cafm_manager,crud,
+access_cafm_hold_technician,cafm.hold technician,cafm.hold,scidecs_cafm.group_cafm_technician,r,"['|', '|', ('order_id.technician_id', '=', user.id), ('order_id.helper_ids', 'in', user.id), ('order_id.team_id.member_ids', 'in', user.id)]"
+access_cafm_photo_technician,cafm.photo technician,cafm.photo,scidecs_cafm.group_cafm_technician,crud,"['|', '|', ('order_id.technician_id', '=', user.id), ('order_id.helper_ids', 'in', user.id), ('order_id.team_id.member_ids', 'in', user.id)]"
+access_cafm_photo_coordinator,cafm.photo coordinator,cafm.photo,scidecs_cafm.group_cafm_coordinator,crud,
+access_cafm_order_check_technician,cafm.order.check technician,cafm.order.check,scidecs_cafm.group_cafm_technician,ru,"['|', '|', ('order_id.technician_id', '=', user.id), ('order_id.helper_ids', 'in', user.id), ('order_id.team_id.member_ids', 'in', user.id)]"
+access_cafm_order_check_coordinator,cafm.order.check coordinator,cafm.order.check,scidecs_cafm.group_cafm_coordinator,crud,
+access_cafm_order_time_technician,cafm.order.time technician,cafm.order.time,scidecs_cafm.group_cafm_technician,crud,"['|', '|', ('order_id.technician_id', '=', user.id), ('order_id.helper_ids', 'in', user.id), ('order_id.team_id.member_ids', 'in', user.id)]"
+access_cafm_order_time_coordinator,cafm.order.time coordinator,cafm.order.time,scidecs_cafm.group_cafm_coordinator,crud,
+access_cafm_order_part_technician,cafm.order.part technician,cafm.order.part,scidecs_cafm.group_cafm_technician,crud,"['|', '|', ('order_id.technician_id', '=', user.id), ('order_id.helper_ids', 'in', user.id), ('order_id.team_id.member_ids', 'in', user.id)]"
+access_cafm_order_part_coordinator,cafm.order.part coordinator,cafm.order.part,scidecs_cafm.group_cafm_coordinator,crud,
+access_cafm_hold_ask_technician,cafm.hold.ask technician,cafm.hold.ask,scidecs_cafm.group_cafm_technician,cru,
+access_cafm_join_coordinator,cafm.join coordinator,cafm.join,scidecs_cafm.group_cafm_coordinator,cru,
+access_cafm_buy_coordinator,cafm.buy coordinator,cafm.buy,scidecs_cafm.group_cafm_coordinator,cru,
+access_cafm_month_report_coordinator,cafm.month.report coordinator,cafm.month.report,scidecs_cafm.group_cafm_coordinator,cru,
+access_cafm_example_manager,cafm.example manager,cafm.example,scidecs_cafm.group_cafm_manager,cru,
+access_cafm_product_product_technician,product.product technician,product.product,scidecs_cafm.group_cafm_technician,r,
+access_cafm_product_template_technician,product.template technician,product.template,scidecs_cafm.group_cafm_technician,r,
+access_cafm_uom_uom_technician,uom.uom technician,uom.uom,scidecs_cafm.group_cafm_technician,r,
+access_cafm_hold_coordinator,cafm.hold coordinator,cafm.hold,scidecs_cafm.group_cafm_coordinator,r,
+rule_cafm_site_company,cafm.site company,cafm.site,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_building_company,cafm.building company,cafm.building,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_floor_company,cafm.floor company,cafm.floor,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_space_company,cafm.space company,cafm.space,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_equipment_company,cafm.equipment company,cafm.equipment,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_team_company,cafm.team company,cafm.team,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_plan_company,cafm.plan company,cafm.plan,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_plan_line_company,cafm.plan.line company,cafm.plan.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_contractor_company,cafm.contractor company,cafm.contractor,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_worker_company,cafm.worker company,cafm.worker,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_contract_company,cafm.contract company,cafm.contract,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_meter_company,cafm.meter company,cafm.meter,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_order_company,cafm.order company,cafm.order,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_order_time_company,cafm.order.time company,cafm.order.time,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_order_part_company,cafm.order.part company,cafm.order.part,,crud,"[('company_id', 'in', company_ids)]"
+rule_cafm_target_company,cafm.target company,cafm.target,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_cafm_checklist_company,cafm.checklist company,cafm.checklist,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_cafm_document_company,cafm.document company,cafm.document,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_cafm_hold_company,cafm.hold company,cafm.hold,,crud,"[('order_id.company_id', 'in', company_ids)]"
+rule_cafm_photo_company,cafm.photo company,cafm.photo,,crud,"[('order_id.company_id', 'in', company_ids)]"
+rule_cafm_order_check_company,cafm.order.check company,cafm.order.check,,crud,"[('order_id.company_id', 'in', company_ids)]"
+rule_cafm_plan_part_company,cafm.plan.part company,cafm.plan.part,,crud,"[('plan_id.company_id', 'in', company_ids)]"
+rule_cafm_checklist_point_company,cafm.checklist.point company,cafm.checklist.point,,crud,"['|', ('checklist_id.company_id', '=', False), ('checklist_id.company_id', 'in', company_ids)]"

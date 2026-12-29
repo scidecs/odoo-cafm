@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paper_cafm_labels" model="report.paperformat">
+        <field name="name">Facilities: A4 label sheet</field><field name="format">A4</field><field name="orientation">Portrait</field>
+        <field name="margin_top">8</field><field name="margin_bottom">8</field><field name="margin_left">8</field><field name="margin_right">8</field><field name="header_line" eval="False"/><field name="header_spacing">0</field><field name="dpi">96</field>
+    </record>
+
+    <!-- Labels: 2 in a row, 5 rows on A4 -->
+    <template id="label_sheet">
+        <t t-call="web.html_container"><t t-call="web.basic_layout">
+            <div class="page" style="font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <t t-foreach="range(0, len(docs), 2)" t-as="row">
+                        <tr style="page-break-inside: avoid;">
+                            <td t-foreach="docs[row:row + 2]" t-as="item" style="width: 50%; height: 190px; border: 1px dashed #bbbbbb; padding: 10px; vertical-align: middle;">
+                                <table style="width: 100%;"><tr>
+                                    <td style="width: 150px;"><img t-att-src="item._qr_picture()" style="width: 145px; height: 145px;" alt="QR code"/></td>
+                                    <td style="vertical-align: middle; padding-left: 8px;">
+                                        <div style="font-size: 17px; font-weight: bold;" t-out="item.name"/>
+                                        <div style="font-size: 13px;"><t t-out="item.code"/><t t-if="'building_id' in item">, <t t-out="item.building_id.name"/></t></div>
+                                        <div style="font-size: 14px; margin-top: 12px;">Something wrong here?<br/>Scan and tell us.</div>
+                                    </td>
+                                </tr></table>
+                            </td>
+                            <td t-if="len(docs[row:row + 2]) == 1" style="width: 50%;"/>
+                        </tr>
+                    </t>
+                </table>
+            </div>
+        </t></t>
+    </template>
+    <template id="report_label_equipment"><t t-call="scidecs_cafm.label_sheet"/></template>
+    <template id="report_label_space"><t t-call="scidecs_cafm.label_sheet"/></template>
+    <template id="report_label_building"><t t-call="scidecs_cafm.label_sheet"/></template>
+
+    <template id="report_order">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="order"><t t-call="web.external_layout">
+            <div class="page" style="font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;">
+                <h2 style="font-family: inherit;">Work Order <span t-out="order.name"/></h2>
+                <h4 style="font-family: inherit;" t-out="order.subject"/>
+                <table class="table table-sm table-borderless" style="width: 100%;"><tr>
+                    <td style="width: 50%;"><strong t-out="order._place_name()"/><br/><t t-if="order.floor_id"><span t-out="order.floor_id.name"/><br/></t><span t-out="order.site_id.name"/><br/><t t-if="order.requester">Reported by <span t-out="order.requester"/><t t-if="order.phone">, <span t-out="order.phone"/></t></t></td>
+                    <td>Reported <span t-out="order._local(order.reported_on)"/><br/><t t-if="order.complete_by">Complete by <span t-out="order._local(order.complete_by)"/><br/></t><t t-if="order.done_on">Done <span t-out="order._local(order.done_on)"/><br/></t>
+                        <t t-if="order.contractor_id"><span t-out="order.contractor_id.name"/><t t-if="order.worker_ids">: <span t-out="', '.join(order.worker_ids.mapped('name'))"/></t><br/></t><t t-if="order.technician_id"><span t-out="order.technician_id.name"/></t></td>
+                </tr></table>
+                <p t-if="order.description" style="white-space: pre-line;" t-out="order.description"/>
+                <table t-if="order.check_ids" class="table table-sm" style="width: 100%;"><thead><tr><th>Checklist</th><th>Should be</th><th style="width: 35%;">Result</th></tr></thead><tbody>
+                    <tr t-foreach="order.check_ids" t-as="check"><td t-out="check.name"/><td><t t-if="check.limited"><t t-out="'%g' % check.low"/> to <t t-out="'%g' % check.high"/> <t t-out="check.unit or ''"/></t></td>
+                        <td t-attf-style="#{'font-weight: bold;' if check.state == 'bad' else ''}" t-out="check._shown()"/></tr></tbody></table>
+                <table t-if="order.part_ids" class="table table-sm" style="width: 100%;"><thead><tr><th>Part</th><th class="text-end">Quantity</th><th>Used</th></tr></thead><tbody>
+                    <tr t-foreach="order.part_ids" t-as="part"><td t-out="part.product_id.display_name"/><td class="text-end" t-out="'%g' % part.quantity"/><td><t t-if="part.used">Yes</t></td></tr></tbody></table>
+                <table t-if="order.time_ids" class="table table-sm" style="width: 100%;"><thead><tr><th>Who</th><th>From</th><th>To</th><th class="text-end">Hours</th></tr></thead><tbody>
+                    <tr t-foreach="order.time_ids.sorted('start')" t-as="line"><td t-out="line.user_id.name"/><td t-out="order._local(line.start)"/><td t-out="order._local(line.end)"/><td class="text-end" t-out="'%.2f' % line.hours"/></tr></tbody></table>
+                <p><strong>What was done</strong></p>
+                <p t-if="order.work_done" style="white-space: pre-line;" t-out="order.work_done"/>
+                <div t-else="" style="height: 90px; border-bottom: 1px solid #999999;"/>
+                <div style="margin-top: 30px; page-break-inside: avoid;">
+                    <img t-if="order.signature" t-att-src="image_data_uri(order.signature)" style="max-height: 90px; max-width: 45%;" alt="Signature"/>
+                    <div style="width: 45%; border-top: 1px solid #333333; margin-top: 10px;"><t t-out="order.signed_by or 'Name and signature'"/></div>
+                </div>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_month">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
+            <t t-set="f" t-value="doc._figures()"/>
+            <div class="page" style="font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;">
+                <h2 style="font-family: inherit;">Building Report</h2>
+                <p><strong t-out="doc.building_id.name or doc.site_id.name"/><br/><span t-field="doc.date_from"/> to <span t-field="doc.date_to"/></p>
+                <table class="table table-sm" style="width: 100%;"><tbody>
+                    <tr><td>Reported in this period</td><td class="text-end" t-out="f['came']"/></tr>
+                    <tr><td>Done in this period</td><td class="text-end" t-out="f['done']"/></tr>
+                    <tr><td>Of these: planned / breakdowns</td><td class="text-end"><t t-out="f['planned']"/> / <t t-out="f['breakdown']"/></td></tr>
+                    <tr t-foreach="[('Taken up in time', 'response'), ('Completed in time', 'completion'), ('Planned visits done in time', 'planned_in_time')]" t-as="line"><td t-out="line[0]"/>
+                        <td class="text-end"><t t-if="f[line[1]][1]"><t t-out="f[line[1]][0]"/> of <t t-out="f[line[1]][1]"/> (<t t-out="round(100 * f[line[1]][0] / f[line[1]][1])"/>%)</t><t t-else="">none with a target</t></td></tr>
+                    <tr><td>Opened again because it was not fixed</td><td class="text-end" t-out="f['reopened']"/></tr>
+                    <tr><td>Hours worked by own teams</td><td class="text-end" t-out="'%.1f' % f['hours']"/></tr>
+                </tbody></table>
+                <t t-if="f['costs']"><h4 style="font-family: inherit;">Cost of the work done</h4>
+                    <table class="table table-sm" style="width: 100%;"><tbody>
+                        <tr t-foreach="[('Own labour', 'labour'), ('Parts', 'parts'), ('Contractors and purchases', 'bought'), ('Total', 'total')]" t-as="line"><td t-out="line[0]"/><td class="text-end" t-out="f['costs'][line[1]]" t-options="{'widget': 'monetary', 'display_currency': doc.site_id.company_id.currency_id}"/></tr></tbody></table></t>
+                <t t-if="f['services']"><h4 style="font-family: inherit;">By kind of work</h4>
+                    <table class="table table-sm" style="width: 100%;"><thead><tr><th>Kind of work</th><th class="text-end">Done</th><th class="text-end">In time</th></tr></thead><tbody>
+                        <tr t-foreach="f['services']" t-as="line"><td t-out="line[0]"/><td class="text-end" t-out="line[1]"/><td class="text-end"><t t-if="line[2][1]"><t t-out="line[2][0]"/> of <t t-out="line[2][1]"/></t></td></tr></tbody></table></t>
+                <t t-if="f['machines']"><h4 style="font-family: inherit;">Most breakdowns</h4>
+                    <table class="table table-sm" style="width: 100%;"><thead><tr><th>Equipment</th><th class="text-end">Breakdowns</th><th t-if="f['costs']" class="text-end">Cost</th></tr></thead><tbody>
+                        <tr t-foreach="f['machines']" t-as="line"><td t-out="line[0]"/><td class="text-end" t-out="line[1]"/><td t-if="f['costs']" class="text-end" t-out="line[2]" t-options="{'widget': 'monetary', 'display_currency': doc.site_id.company_id.currency_id}"/></tr></tbody></table></t>
+                <h4 style="font-family: inherit;">Late today: <t t-out="len(f['late'])"/> of <t t-out="f['open']"/> open</h4>
+                <table t-if="f['late']" class="table table-sm" style="width: 100%;"><thead><tr><th>Number</th><th>What</th><th>Where</th><th>Complete by</th></tr></thead><tbody>
+                    <tr t-foreach="f['late'][:15]" t-as="order"><td t-out="order.name"/><td t-out="order.subject"/><td t-out="order._place_name()"/><td t-out="order._local(order.complete_by)"/></tr></tbody></table>
+            </div>
+        </t></t></t>
+    </template>
+
+    <record id="action_report_label_equipment" model="ir.actions.report"><field name="name">QR Labels</field><field name="model">cafm.equipment</field><field name="report_type">qweb-pdf</field><field name="report_name">scidecs_cafm.report_label_equipment</field><field name="paperformat_id" ref="paper_cafm_labels"/><field name="binding_model_id" ref="model_cafm_equipment"/></record>
+    <record id="action_report_label_space" model="ir.actions.report"><field name="name">QR Labels</field><field name="model">cafm.space</field><field name="report_type">qweb-pdf</field><field name="report_name">scidecs_cafm.report_label_space</field><field name="paperformat_id" ref="paper_cafm_labels"/><field name="binding_model_id" ref="model_cafm_space"/></record>
+    <record id="action_report_label_building" model="ir.actions.report"><field name="name">QR Labels</field><field name="model">cafm.building</field><field name="report_type">qweb-pdf</field><field name="report_name">scidecs_cafm.report_label_building</field><field name="paperformat_id" ref="paper_cafm_labels"/><field name="binding_model_id" ref="model_cafm_building"/></record>
+    <record id="action_report_order" model="ir.actions.report"><field name="name">Work Order</field><field name="model">cafm.order</field><field name="report_type">qweb-pdf</field><field name="report_name">scidecs_cafm.report_order</field><field name="print_report_name">object.name</field><field name="binding_model_id" ref="model_cafm_order"/></record>
+    <record id="action_report_month" model="ir.actions.report"><field name="name">Building Report</field><field name="model">cafm.month.report</field><field name="report_type">qweb-pdf</field><field name="report_name">scidecs_cafm.report_month</field></record>
+</odoo>

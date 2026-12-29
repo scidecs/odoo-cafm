@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Frame of all pages outside Odoo's own screens -->
+    <template id="page_frame">&lt;!DOCTYPE html&gt;
+<html>
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <meta name="robots" content="noindex"/>
+        <title t-out="page_title"/>
+        <link type="image/x-icon" rel="shortcut icon" href="/web/static/img/favicon.ico"/>
+        <t t-call-assets="web.assets_frontend" t-js="false"/>
+        <script type="text/javascript" src="/scidecs_cafm/static/src/phone.js" defer="defer"/>
+    </head>
+    <body>
+        <div style="min-height: 100vh; background-color: #f4f5f7; color: #1f2933;">
+            <main class="mx-auto p-3" style="max-width: 640px;">
+                <t t-out="0"/>
+            </main>
+        </div>
+    </body>
+</html>
+    </template>
+
+    <template id="page_company">
+        <div class="text-center my-3">
+            <img t-if="company.logo" t-att-src="'/web/binary/company_logo?company=%s' % company.id" alt="" style="max-height: 48px; max-width: 200px;"/>
+            <div class="fw-bold mt-1" t-out="company.name"/>
+        </div>
+    </template>
+
+    <template id="page_state">
+        <span t-attf-class="badge #{'text-bg-success' if work.state in ('done', 'closed') else 'text-bg-warning' if work.state == 'hold' else 'text-bg-secondary' if work.state in ('new', 'cancelled') else 'text-bg-primary'}">
+            <t t-if="work.state == 'new'">Received</t><t t-elif="work.state == 'assigned'">Somebody is assigned</t><t t-elif="work.state == 'progress'">Being worked on</t>
+            <t t-elif="work.state == 'hold'">Waiting</t><t t-elif="work.state in ('done', 'closed')">Done</t><t t-else="">Closed without work</t>
+        </span>
+    </template>
+
+    <!-- Behind the QR code -->
+    <template id="report_page">
+        <t t-set="page_title">Report a problem</t>
+        <t t-call="scidecs_cafm.page_frame">
+            <t t-call="scidecs_cafm.page_company"/>
+            <div class="bg-white rounded p-3 mb-3 border">
+                <h1 class="h4 mb-1" t-out="place.name"/>
+                <div class="text-muted">
+                    <t t-if="is_equipment"><t t-out="place.code"/><t t-if="place.space_id">, <t t-out="place.space_id.name"/></t>, <t t-out="place.building_id.name"/></t>
+                    <t t-elif="place._name == 'cafm.space'"><t t-if="place.floor_id"><t t-out="place.floor_id.name"/>, </t><t t-out="place.building_id.name"/></t>
+                    <t t-else="" t-out="site.name"/>
+                </div>
+                <div t-if="site.phone" class="mt-2">Danger or water running? Call <a t-attf-href="tel:#{site.phone}" class="fw-bold" t-out="site.phone"/>.</div>
+            </div>
+
+            <div t-if="staff" class="bg-white rounded p-3 mb-3 border border-primary">
+                <h2 class="h6">For staff</h2>
+                <div t-if="is_equipment and place.in_warranty">Under warranty until <t t-out="place.warranty_until"/><t t-if="place.supplier_id">, <t t-out="place.supplier_id.name"/></t></div>
+                <a t-foreach="mine" t-as="job" t-attf-href="/cafm/my/#{job.id}" class="d-flex justify-content-between gap-2 py-2 border-top text-decoration-none">
+                    <span><t t-out="job.name"/> <t t-out="job.subject"/></span><span><t t-set="work" t-value="job"/><t t-call="scidecs_cafm.page_state"/></span>
+                </a>
+                <div t-if="not mine" class="text-muted">No open work order here that you can see.</div>
+                <t t-if="history"><h3 class="h6 mt-3">Done before</h3>
+                    <div t-foreach="history" t-as="job" class="py-1 border-top"><t t-out="job._local(job.done_on)"/>: <t t-out="job.subject"/><div t-if="job.work_done" class="text-muted small" style="white-space: pre-line;" t-out="job.work_done"/></div></t>
+                <a class="btn btn-outline-primary w-100 mt-3" href="/cafm/my">My jobs</a>
+            </div>
+
+            <div t-if="orders" class="bg-white rounded p-3 mb-3 border">
+                <h2 class="h6">Already reported here</h2>
+                <div t-foreach="orders" t-as="work" class="d-flex justify-content-between gap-2 py-2 border-top">
+                    <span><t t-out="work.service_id.name or 'Problem'"/>, <t t-out="work._local(work.reported_on)"/></span><span><t t-call="scidecs_cafm.page_state"/></span>
+                </div>
+                <div class="text-muted small">You don't need to report the same problem again.</div>
+            </div>
+
+            <div t-if="problem" class="alert alert-warning" role="alert">
+                <t t-if="problem == 'subject'">Please write what is wrong.</t>
+                <t t-elif="problem == 'requester'">Please type your name.</t>
+                <t t-elif="problem == 'email'">This email address doesn't look right.</t>
+                <t t-elif="problem == 'photo'">The photo could not be used. Choose a JPEG, PNG or WebP picture of up to 12 MB.</t>
+                <t t-else="">Many requests came from here in the last hour. Please call instead.</t>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" t-attf-action="/cafm/at/#{token}" class="bg-white rounded p-3 mb-3 border">
+                <h2 class="h5">Report a problem</h2>
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <div style="position: absolute; left: -5000px;" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"/></div>
+                <label for="cafm_subject" class="form-label mt-2">What is wrong?</label>
+                <input id="cafm_subject" name="subject" class="form-control" maxlength="120" required="required" t-att-value="typed.get('subject')" placeholder="For example: water under the sink"/>
+                <t t-if="services">
+                    <label for="cafm_service" class="form-label mt-3">Kind of problem</label>
+                    <select id="cafm_service" name="service_id" class="form-select">
+                        <option value="">I don't know</option>
+                        <option t-foreach="services" t-as="service" t-att-value="service.id" t-att-selected="'selected' if service.id == (typed.get('service_id') or service_id) else None" t-out="service.name"/>
+                    </select>
+                </t>
+                <label for="cafm_text" class="form-label mt-3">More details</label>
+                <textarea id="cafm_text" name="description" class="form-control" rows="3" maxlength="3000" t-out="typed.get('description') or ''"/>
+                <label for="cafm_photo" class="form-label mt-3">Photo</label>
+                <input id="cafm_photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control"/>
+                <label for="cafm_name" class="form-label mt-3">Your name</label>
+                <input id="cafm_name" name="requester" class="form-control" maxlength="120" required="required" autocomplete="name" t-att-value="typed.get('requester') or (request.env.user.name if signed_in else None)"/>
+                <label for="cafm_phone" class="form-label mt-3">Phone, if we have a question</label>
+                <input id="cafm_phone" name="phone" type="tel" class="form-control" maxlength="40" autocomplete="tel" t-att-value="typed.get('phone')"/>
+                <label for="cafm_email" class="form-label mt-3">Email, to hear when it is done</label>
+                <input id="cafm_email" name="email" type="email" class="form-control" maxlength="120" autocomplete="email" t-att-value="typed.get('email')"/>
+                <button type="submit" class="btn btn-primary w-100 mt-3 py-2">Send</button>
+            </form>
+        </t>
+    </template>
+
+    <template id="status_page">
+        <t t-set="page_title" t-value="order.name"/>
+        <t t-call="scidecs_cafm.page_frame">
+            <t t-call="scidecs_cafm.page_company"/>
+            <div class="bg-white rounded p-3 mb-3 border">
+                <div class="text-muted" t-out="order.name"/>
+                <h1 class="h4 mb-1" t-out="order.subject"/>
+                <div class="text-muted" t-out="order._place_name()"/>
+                <div class="mt-3 fs-5"><t t-call="scidecs_cafm.page_state"/></div>
+                <div t-if="work != order" class="mt-2">Somebody reported the same problem before. This page shows how it gets on.</div>
+                <div t-if="waiting" class="mt-2">Reason: <t t-out="waiting.name"/>, since <t t-out="work._local(waiting.start)"/></div>
+            </div>
+            <div class="bg-white rounded p-3 mb-3 border">
+                <div class="d-flex justify-content-between py-2"><span>Reported</span><strong t-out="order._local(order.reported_on)"/></div>
+                <div t-if="work.visit_on and work.is_open and not work.started_on" class="d-flex justify-content-between py-2 border-top"><span>Visit planned for</span><strong t-out="work._local(work.visit_on)"/></div>
+                <div t-if="work.responded_on" class="d-flex justify-content-between py-2 border-top"><span>Taken up</span><strong t-out="work._local(work.responded_on)"/></div>
+                <div t-elif="work.respond_by and work.is_open" class="d-flex justify-content-between py-2 border-top"><span>We take it up by</span><strong t-out="work._local(work.respond_by)"/></div>
+                <div t-if="work.done_on" class="d-flex justify-content-between py-2 border-top"><span>Done</span><strong t-out="work._local(work.done_on)"/></div>
+                <div t-elif="work.complete_by and work.is_open and not work.on_pause" class="d-flex justify-content-between py-2 border-top"><span>We aim to finish by</span><strong t-out="work._local(work.complete_by)"/></div>
+                <div class="text-muted small pt-2 border-top">Times at <t t-out="site.name"/>. Keep this page open or save its address to look again.</div>
+            </div>
+            <div t-if="can_answer" class="bg-white rounded p-3 mb-3 border">
+                <h2 class="h5">Is it fixed?</h2>
+                <div class="d-flex gap-2 mt-2">
+                    <form method="post" class="flex-fill" t-attf-action="/cafm/request/#{token}/answer">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="fixed" value="yes"/>
+                        <button type="submit" class="btn btn-success w-100 py-2">Yes</button>
+                    </form>
+                    <form t-if="can_reopen" method="post" class="flex-fill" t-attf-action="/cafm/request/#{token}/answer">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="fixed" value="no"/>
+                        <button type="submit" class="btn btn-outline-danger w-100 py-2">No, not fixed</button>
+                    </form>
+                </div>
+            </div>
+            <div t-if="order.answer == 'fixed'" class="alert alert-success">Thank you. You said that it is fixed.</div>
+            <div t-if="order.answer == 'not' and order.is_open" class="alert alert-info">Thank you for telling us. The work goes on.</div>
+            <p t-if="site.phone" class="text-center text-muted small">Questions? Call <a t-attf-href="tel:#{site.phone}" t-out="site.phone"/>.</p>
+        </t>
+    </template>
+
+    <!-- The technician -->
+    <template id="day_card">
+        <a t-attf-href="/cafm/my/#{job.id}" t-attf-class="d-block bg-white rounded p-3 mb-2 border text-decoration-none text-reset #{'border-danger' if job.late else ''}">
+            <div class="d-flex justify-content-between gap-2">
+                <strong t-out="job.subject"/>
+                <span><span t-if="job.priority == '3'" class="badge text-bg-danger">Emergency</span><span t-elif="job.priority == '2'" class="badge text-bg-warning">High</span></span>
+            </div>
+            <div class="text-muted" t-out="job._place_name()"/>
+            <div class="d-flex justify-content-between gap-2 mt-1 small">
+                <span t-attf-class="#{'text-danger fw-bold' if job.late else ''}"><t t-if="job.visit_on">Visit <t t-out="job._local(job.visit_on)"/></t><t t-elif="job.complete_by">By <t t-out="job._local(job.complete_by)"/></t><t t-if="job.late">, late</t></span>
+                <span t-if="job.my_timer" class="badge text-bg-success">Working</span><span t-else=""><t t-set="work" t-value="job"/><t t-call="scidecs_cafm.page_state"/></span>
+            </div>
+        </a>
+    </template>
+
+    <template id="day_page">
+        <t t-set="page_title">My jobs</t>
+        <t t-call="scidecs_cafm.page_frame">
+            <h1 class="h4 my-3">My jobs</h1>
+            <p class="text-muted"><t t-out="len(mine)"/> open, <t t-out="done"/> done today. Scan the code on a machine to see its history.</p>
+            <t t-foreach="mine" t-as="job"><t t-call="scidecs_cafm.day_card"/></t>
+            <div t-if="not mine" class="bg-white rounded p-3 mb-3 border">You have no open job.</div>
+            <t t-if="free"><h2 class="h5 mt-4">Free in your team</h2><t t-foreach="free" t-as="job"><t t-call="scidecs_cafm.day_card"/></t></t>
+        </t>
+    </template>
+
+    <template id="job_button">
+        <form method="post" t-attf-action="/cafm/my/#{order.id}/#{step}" class="flex-fill">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <button type="submit" t-attf-class="btn #{style} w-100 py-2" t-out="label"/>
+        </form>
+    </template>
+
+    <template id="job_page">
+        <t t-set="page_title" t-value="order.name"/>
+        <t t-call="scidecs_cafm.page_frame">
+            <div class="my-3"><a href="/cafm/my">My jobs</a></div>
+            <div t-if="problem" class="alert alert-warning" role="alert" t-out="problem"/>
+            <div t-attf-class="bg-white rounded p-3 mb-3 border #{'border-danger' if order.late else ''}">
+                <div class="d-flex justify-content-between"><span class="text-muted" t-out="order.name"/><span><t t-set="work" t-value="order"/><t t-call="scidecs_cafm.page_state"/></span></div>
+                <h1 class="h4 mb-1" t-out="order.subject"/>
+                <div t-out="order._place_name()"/>
+                <div t-if="order.floor_id" class="text-muted" t-out="order.floor_id.name"/>
+                <div t-if="order.description" class="mt-2" style="white-space: pre-line;" t-out="order.description"/>
+                <div t-if="order.complete_by and open" t-attf-class="mt-2 #{'text-danger fw-bold' if order.late else ''}">Finish by <t t-out="order._local(order.complete_by)"/><t t-if="order.on_pause"> (clock stopped)</t></div>
+                <div t-if="order.visit_on">Visit planned for <t t-out="order._local(order.visit_on)"/></div>
+                <div t-if="order.requester" class="mt-2">Reported by <t t-out="order.requester"/><t t-if="order.phone">, <a t-attf-href="tel:#{order.phone}" t-out="order.phone"/></t></div>
+                <div t-if="order.in_warranty" class="alert alert-info mt-2 mb-0">Under warranty<t t-if="order.supplier_id">: <t t-out="order.supplier_id.name"/></t>. Ask before you repair it.</div>
+                <div t-if="waiting" class="alert alert-warning mt-2 mb-0">Waiting: <t t-out="waiting.name"/><t t-if="waiting.note">, <t t-out="waiting.note"/></t></div>
+                <div t-if="open" class="d-flex gap-2 mt-3">
+                    <t t-if="not order.technician_id and not order.contractor_id and order.state == 'new'"><t t-set="step">take</t><t t-set="label">I take it</t><t t-set="style">btn-outline-primary</t><t t-call="scidecs_cafm.job_button"/></t>
+                    <t t-if="not order.my_timer"><t t-set="step">start</t><t t-set="label">Start work</t><t t-set="style">btn-primary</t><t t-call="scidecs_cafm.job_button"/></t>
+                    <t t-if="order.my_timer"><t t-set="step">stop</t><t t-set="label">Stop my clock</t><t t-set="style">btn-outline-secondary</t><t t-call="scidecs_cafm.job_button"/></t>
+                </div>
+                <details t-if="open and order.state != 'hold'" class="mt-2">
+                    <summary class="py-2">It has to wait</summary>
+                    <form method="post" t-attf-action="/cafm/my/#{order.id}/hold">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <select name="reason_id" class="form-select" aria-label="Reason"><option t-foreach="reasons" t-as="reason" t-att-value="reason.id" t-out="reason.name"/></select>
+                        <input name="note" class="form-control mt-2" maxlength="200" placeholder="Note" aria-label="Note"/>
+                        <button type="submit" class="btn btn-outline-secondary w-100 mt-2">Put on hold</button>
+                    </form>
+                </details>
+            </div>
+
+            <div class="bg-white rounded p-3 mb-3 border">
+                <h2 class="h5">Photos</h2>
+                <div class="d-flex flex-wrap gap-2">
+                    <a t-foreach="order.photo_ids" t-as="photo" t-attf-href="/web/image/cafm.photo/#{photo.id}/image" target="_blank"><img t-attf-src="/web/image/cafm.photo/#{photo.id}/image/200x200" t-att-alt="photo.moment" class="rounded" style="width: 88px; height: 88px; object-fit: cover;"/></a>
+                </div>
+                <form t-if="open" method="post" enctype="multipart/form-data" t-attf-action="/cafm/my/#{order.id}/photo" class="mt-2">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="btn btn-outline-primary w-100">Take a photo<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="environment" data-send="1" class="visually-hidden"/></label>
+                </form>
+            </div>
+
+            <form t-if="order.check_ids" method="post" t-attf-action="/cafm/my/#{order.id}/checks" class="bg-white rounded p-3 mb-3 border">
+                <h2 class="h5">Checklist</h2>
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <div t-foreach="order.check_ids" t-as="check" class="py-2 border-top">
+                    <div><t t-out="check.name"/><span t-if="not check.required" class="text-muted small"> (if possible)</span></div>
+                    <div t-if="check.kind == 'tick'" class="btn-group w-100 mt-1" role="group" t-att-aria-label="check.name">
+                        <t t-foreach="[('good', 'Good', 'success'), ('bad', 'Not good', 'danger'), ('na', 'Not here', 'secondary')]" t-as="choice">
+                            <input type="radio" class="btn-check" t-attf-name="result_#{check.id}" t-attf-id="r_#{check.id}_#{choice[0]}" t-att-value="choice[0]" t-att-checked="'checked' if check.result == choice[0] else None" t-att-disabled="None if open else 'disabled'"/>
+                            <label t-attf-class="btn btn-outline-#{choice[2]}" t-attf-for="r_#{check.id}_#{choice[0]}" t-out="choice[1]"/>
+                        </t>
+                    </div>
+                    <div t-if="check.kind == 'number'" class="input-group mt-1">
+                        <input t-attf-name="value_#{check.id}" inputmode="decimal" class="form-control" t-att-aria-label="check.name" t-att-value="'%g' % check.value if check.state != 'open' else None" t-att-disabled="None if open else 'disabled'"/>
+                        <span t-if="check.unit" class="input-group-text" t-out="check.unit"/>
+                    </div>
+                    <div t-if="check.kind == 'number' and check.limited" t-attf-class="small #{'text-danger fw-bold' if check.state == 'bad' else 'text-muted'}">Should be <t t-out="'%g' % check.low"/> to <t t-out="'%g' % check.high"/> <t t-out="check.unit or ''"/></div>
+                    <input t-if="check.kind == 'text' or check.state == 'bad'" t-attf-name="text_#{check.id}" class="form-control mt-1" maxlength="300" t-att-value="check.text" placeholder="Remark" t-att-aria-label="check.name" t-att-disabled="None if open else 'disabled'"/>
+                </div>
+                <button t-if="open" type="submit" class="btn btn-outline-primary w-100 mt-2">Save the checklist</button>
+            </form>
+            <div t-if="follow_ups or (open and any(check.state == 'bad' for check in order.check_ids))" class="bg-white rounded p-3 mb-3 border border-danger">
+                <t t-if="follow_ups">Reported for later: <t t-out="', '.join('%s %s' % (more.name, more.subject) for more in follow_ups)"/></t>
+                <t t-else=""><div>Something is not good. If you can't repair it now, make a new work order for it.</div>
+                    <div class="d-flex mt-2"><t t-set="step">follow</t><t t-set="label">New work order for it</t><t t-set="style">btn-outline-danger</t><t t-call="scidecs_cafm.job_button"/></div></t>
+            </div>
+
+            <div t-if="order.part_ids or open" class="bg-white rounded p-3 mb-3 border">
+                <h2 class="h5">Parts</h2>
+                <div t-foreach="order.part_ids" t-as="part" class="d-flex justify-content-between align-items-center gap-2 py-2 border-top">
+                    <span><t t-out="'%g' % part.quantity"/> x <t t-out="part.product_id.display_name"/><div t-if="not part.used and part.stocked" class="text-muted small"><t t-out="'%g' % part.available"/> in stock</div></span>
+                    <form t-if="open" method="post" t-attf-action="/cafm/my/#{order.id}/#{'back' if part.used else 'use'}">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="part_id" t-att-value="part.id"/>
+                        <button type="submit" t-attf-class="btn btn-sm #{'btn-outline-secondary' if part.used else 'btn-primary'}"><t t-if="part.used">Give back</t><t t-else="">Used</t></button>
+                    </form>
+                    <span t-elif="part.used" class="text-muted small">Used</span>
+                </div>
+                <form t-if="open and products" method="post" t-attf-action="/cafm/my/#{order.id}/part" class="d-flex gap-2 mt-2">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <select name="product_id" class="form-select" aria-label="Part"><option value="">Another part</option><option t-foreach="products" t-as="product" t-att-value="product[1]" t-out="product[0]"/></select>
+                    <input name="quantity" value="1" inputmode="decimal" class="form-control" style="width: 72px;" aria-label="Quantity"/>
+                    <button type="submit" class="btn btn-outline-primary">Use</button>
+                </form>
+            </div>
+
+            <form t-if="open and order.equipment_id.has_meter" method="post" t-attf-action="/cafm/my/#{order.id}/meter" class="bg-white rounded p-3 mb-3 border">
+                <h2 class="h5">Meter</h2>
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <div class="text-muted small">Last reading: <t t-out="'%g' % order.equipment_id.meter_value"/> <t t-out="order.equipment_id.meter_unit or ''"/></div>
+                <div class="d-flex gap-2 mt-1"><input name="value" inputmode="decimal" required="required" class="form-control" aria-label="Reading"/><button type="submit" class="btn btn-outline-primary">Save</button></div>
+                <div class="form-check mt-2"><input type="checkbox" class="form-check-input" id="cafm_new_meter" name="new_meter" value="1"/><label class="form-check-label" for="cafm_new_meter">The meter was replaced or set back</label></div>
+            </form>
+
+            <form t-if="order.state in ('assigned', 'progress')" method="post" t-attf-action="/cafm/my/#{order.id}/done" class="bg-white rounded p-3 mb-3 border">
+                <h2 class="h5">Finish</h2>
+                <div t-if="order.part_ids.filtered(lambda part: not part.used)" class="alert alert-warning py-2">Not marked as used: <t t-out="', '.join(order.part_ids.filtered(lambda part: not part.used).mapped('product_id.name'))"/>.</div>
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <label for="cafm_work" class="form-label">What was done</label>
+                <textarea id="cafm_work" name="work_done" class="form-control" rows="3" maxlength="5000" t-out="order.work_done or ''"/>
+                <label for="cafm_signed" class="form-label mt-3">Name of the person who signs</label>
+                <input id="cafm_signed" name="signed_by" class="form-control" maxlength="80" t-att-value="order.signed_by"/>
+                <div class="d-flex justify-content-between mt-3"><span>Signature</span><button type="button" id="cafm_signature_clear" class="btn btn-sm btn-link p-0">Clear</button></div>
+                <canvas id="cafm_signature" width="900" height="300" class="border rounded w-100" style="touch-action: none; height: 150px;"/>
+                <input type="hidden" name="signature" id="cafm_signature_value"/>
+                <button type="submit" class="btn btn-success w-100 mt-3 py-2">Work is done</button>
+            </form>
+            <div t-if="not open and order.work_done" class="bg-white rounded p-3 mb-3 border"><h2 class="h5">What was done</h2><div style="white-space: pre-line;" t-out="order.work_done"/></div>
+        </t>
+    </template>
+
+    <template id="requester_mail">
+        <div style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; color: #1f2933;">
+            <p t-out="text"/>
+            <p><a t-att-href="order.page_url" style="display: inline-block; padding: 10px 18px; background-color: #1b4f8f; color: #ffffff; text-decoration: none; border-radius: 4px;" t-out="button"/></p>
+            <p><t t-out="order.name"/><br/><t t-out="order.company_id.name"/></p>
+        </div>
+    </template>
+</odoo>

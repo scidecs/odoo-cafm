@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cafm_plan_list" model="ir.ui.view">
+        <field name="name">cafm.plan.list</field><field name="model">cafm.plan</field>
+        <field name="arch" type="xml"><list><field name="by_date" column_invisible="1"/><field name="by_meter" column_invisible="1"/><field name="name"/><field name="every" invisible="not by_date" string="Every"/><field name="unit" invisible="not by_date" string="Unit"/>
+            <field name="every_meter" invisible="not by_meter" optional="show"/><field name="team_id"/><field name="contractor_id" optional="show"/><field name="next_date"/></list></field>
+    </record>
+    <record id="view_cafm_plan_form" model="ir.ui.view">
+        <field name="name">cafm.plan.form</field><field name="model">cafm.plan</field>
+        <field name="arch" type="xml">
+            <form>
+                <header><button name="action_make_orders" type="object" string="Make Due Orders Now" class="btn-primary" invisible="not id or not active" groups="scidecs_cafm.group_cafm_coordinator"/></header>
+                <sheet>
+                    <field name="id" invisible="1"/><field name="active" invisible="1"/><field name="company_id" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="For example Clean the filters"/></h1></div>
+                    <group>
+                        <group string="When">
+                            <field name="by_date"/>
+                            <label for="every" invisible="not by_date"/><div class="o_row" invisible="not by_date"><field name="every" class="oe_inline"/> <field name="unit" class="oe_inline"/></div>
+                            <field name="basis" invisible="not by_date"/><field name="lead_days" invisible="not by_date"/>
+                            <field name="by_meter"/><field name="every_meter" invisible="not by_meter" required="by_meter"/>
+                        </group>
+                        <group string="Who"><field name="service_id"/><field name="priority"/><field name="team_id"/><field name="technician_id" widget="many2one_avatar_user"/><field name="contractor_id"/><field name="checklist_id"/></group>
+                    </group>
+                    <notebook>
+                        <page string="Equipment and Places"><field name="line_ids">
+                            <list editable="bottom">
+                                <field name="company_id" column_invisible="1"/>
+                                <field name="equipment_id"/><field name="building_id" readonly="equipment_id"/><field name="space_id" optional="hide"/>
+                                <field name="next_date" column_invisible="not parent.by_date"/><field name="next_meter" column_invisible="not parent.by_meter"/><field name="meter_value" column_invisible="not parent.by_meter"/>
+                                <field name="done_on"/><field name="order_id"/><field name="waiting" widget="boolean" optional="hide"/>
+                            </list></field></page>
+                        <page string="Parts"><field name="part_ids"><list editable="bottom"><field name="product_id"/><field name="quantity"/></list></field></page>
+                        <page string="Instructions"><field name="instructions" placeholder="Written on every work order"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_cafm_plan" model="ir.actions.act_window">
+        <field name="name">Maintenance Plans</field><field name="res_model">cafm.plan</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Plan the regular visits</p><p>Every 3 months, every 250 running hours, or whichever comes first. The work orders are made by themselves.</p></field>
+    </record>
+    <record id="view_cafm_plan_line_calendar" model="ir.ui.view">
+        <field name="name">cafm.plan.line.calendar</field><field name="model">cafm.plan.line</field>
+        <field name="arch" type="xml"><calendar date_start="next_date" color="plan_id" mode="month" create="0" delete="0" quick_create="0"><field name="building_id"/><field name="plan_id"/></calendar></field>
+    </record>
+    <record id="view_cafm_plan_line_list" model="ir.ui.view">
+        <field name="name">cafm.plan.line.list</field><field name="model">cafm.plan.line</field>
+        <field name="arch" type="xml"><list create="0" edit="0" delete="0"><field name="next_date"/><field name="plan_id"/><field name="equipment_id"/><field name="building_id"/><field name="next_meter" optional="show"/><field name="meter_value" optional="show"/><field name="done_on"/><field name="waiting"/></list></field>
+    </record>
+    <record id="action_cafm_plan_line" model="ir.actions.act_window">
+        <field name="name">Coming Visits</field><field name="res_model">cafm.plan.line</field><field name="view_mode">calendar,list</field>
+        <field name="domain">[('plan_id.active', '=', True)]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No visit is planned</p></field>
+    </record>
+
+    <record id="view_cafm_checklist_list" model="ir.ui.view">
+        <field name="name">cafm.checklist.list</field><field name="model">cafm.checklist</field>
+        <field name="arch" type="xml"><list><field name="name"/><field name="point_count"/><field name="company_id" groups="base.group_multi_company" optional="show"/></list></field>
+    </record>
+    <record id="view_cafm_checklist_form" model="ir.ui.view">
+        <field name="name">cafm.checklist.form</field><field name="model">cafm.checklist</field>
+        <field name="arch" type="xml">
+            <form><sheet><group><field name="name"/><field name="company_id" groups="base.group_multi_company"/></group>
+                <field name="point_ids"><list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="kind"/><field name="unit" invisible="kind != 'number'"/><field name="limited" invisible="kind != 'number'"/>
+                    <field name="low" invisible="not limited"/><field name="high" invisible="not limited"/><field name="required"/></list></field></sheet></form>
+        </field>
+    </record>
+    <record id="action_cafm_checklist" model="ir.actions.act_window"><field name="name">Checklists</field><field name="res_model">cafm.checklist</field><field name="view_mode">list,form</field></record>
+
+    <record id="view_cafm_contractor_list" model="ir.ui.view">
+        <field name="name">cafm.contractor.list</field><field name="model">cafm.contractor</field>
+        <field name="arch" type="xml"><list decoration-danger="not papers_ok"><field name="name"/><field name="service_ids" widget="many2many_tags"/><field name="phone"/><field name="emergency_phone" optional="show"/><field name="order_count"/><field name="papers_ok"/></list></field>
+    </record>
+    <record id="view_cafm_contractor_form" model="ir.ui.view">
+        <field name="name">cafm.contractor.form</field><field name="model">cafm.contractor</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="alert alert-danger mb-0" role="alert" invisible="papers_ok or not id">A paper that is needed for work has expired. New jobs need a manager.</div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box"><button name="action_orders" type="object" class="oe_stat_button" icon="fa-wrench"><field name="order_count" widget="statinfo" string="Open Orders"/></button></div>
+                    <field name="id" invisible="1"/><field name="papers_ok" invisible="1"/><field name="company_id" invisible="1"/>
+                    <group>
+                        <group><field name="partner_id"/><field name="phone" widget="phone"/><field name="email" widget="email"/><field name="emergency_phone" widget="phone"/></group>
+                        <group><field name="service_ids" widget="many2many_tags"/><field name="company_id" groups="base.group_multi_company"/></group>
+                    </group>
+                    <notebook>
+                        <page string="Contracts"><field name="contract_ids"><list><field name="name"/><field name="start_on"/><field name="end_on"/><field name="state" widget="badge" decoration-success="state == 'running'" decoration-warning="state == 'ending'" decoration-danger="state == 'ended'"/></list></field></page>
+                        <page string="Crew"><field name="worker_ids"><list><field name="name"/><field name="trade"/><field name="phone"/><field name="papers_ok"/></list>
+                            <form><group><group><field name="name"/><field name="trade"/></group><group><field name="phone"/><field name="id_number" groups="scidecs_cafm.group_cafm_coordinator"/></group></group>
+                                <field name="document_ids"><list editable="bottom"><field name="name"/><field name="number"/><field name="expires_on"/><field name="needed"/><field name="state"/></list></field></form></field></page>
+                        <page string="Papers"><field name="document_ids"><list decoration-danger="state == 'expired'" decoration-warning="state == 'soon'"><field name="name"/><field name="number"/><field name="expires_on"/><field name="needed"/><field name="state"/></list></field></page>
+                        <page string="Notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_cafm_contractor" model="ir.actions.act_window">
+        <field name="name">Contractors</field><field name="res_model">cafm.contractor</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Companies that work in your buildings</p><p>With their contracts, their crew and their papers.</p></field>
+    </record>
+    <record id="view_cafm_contract_list" model="ir.ui.view">
+        <field name="name">cafm.contract.list</field><field name="model">cafm.contract</field>
+        <field name="arch" type="xml"><list><field name="name"/><field name="contractor_id"/><field name="service_ids" widget="many2many_tags" optional="show"/><field name="start_on"/><field name="end_on"/><field name="notice_on"/><field name="currency_id" column_invisible="1"/>
+            <field name="value" groups="scidecs_cafm.group_cafm_manager"/><field name="state" widget="badge" decoration-success="state == 'running'" decoration-warning="state == 'ending'" decoration-danger="state == 'ended'"/></list></field>
+    </record>
+    <record id="view_cafm_contract_form" model="ir.ui.view">
+        <field name="name">cafm.contract.form</field><field name="model">cafm.contract</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="For example Lift maintenance 2027"/></h1></div>
+                    <group>
+                        <group><field name="contractor_id"/><field name="start_on"/><field name="end_on"/><field name="notice_days"/><field name="notice_on"/><field name="state"/></group>
+                        <group><field name="site_ids" widget="many2many_tags"/><field name="service_ids" widget="many2many_tags"/><field name="value" groups="scidecs_cafm.group_cafm_manager"/><label for="visits_done"/><div><field name="visits_done" class="oe_inline"/> of <field name="visits" class="oe_inline"/> a year</div>
+                            <field name="file" filename="file_name"/><field name="file_name" invisible="1"/></group>
+                    </group>
+                    <notebook>
+                        <page string="Equipment"><field name="equipment_ids"><list><field name="code"/><field name="name"/><field name="building_id"/></list></field></page>
+                        <page string="What Is Included"><field name="includes"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_cafm_contract" model="ir.actions.act_window"><field name="name">Contracts</field><field name="res_model">cafm.contract</field><field name="view_mode">list,form</field></record>
+</odoo>
