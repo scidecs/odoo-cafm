@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_scidecs_cafm_root" name="Facilities" sequence="75" groups="group_cafm_requester" web_icon="scidecs_cafm,static/description/icon.png"/>
+    <menuitem id="menu_cafm_board" name="Board" parent="menu_scidecs_cafm_root" action="action_cafm_order_board" sequence="10" groups="group_cafm_technician"/>
+    <menuitem id="menu_cafm_mine" name="My Requests" parent="menu_scidecs_cafm_root" action="action_cafm_order_mine" sequence="15"/>
+    <menuitem id="menu_cafm_work" name="Work" parent="menu_scidecs_cafm_root" sequence="20" groups="group_cafm_technician"/>
+    <menuitem id="menu_cafm_order" name="Work Orders" parent="menu_cafm_work" action="action_cafm_order" sequence="10"/>
+    <menuitem id="menu_cafm_my_day" name="My Jobs (Phone)" parent="menu_cafm_work" action="action_cafm_my_day" sequence="20"/>
+    <menuitem id="menu_cafm_plan" name="Maintenance Plans" parent="menu_cafm_work" action="action_cafm_plan" sequence="30" groups="group_cafm_coordinator"/>
+    <menuitem id="menu_cafm_plan_line" name="Coming Visits" parent="menu_cafm_work" action="action_cafm_plan_line" sequence="40" groups="group_cafm_coordinator"/>
+    <menuitem id="menu_cafm_places" name="Buildings" parent="menu_scidecs_cafm_root" sequence="30" groups="group_cafm_technician"/>
+    <menuitem id="menu_cafm_building" name="Buildings" parent="menu_cafm_places" action="action_cafm_building" sequence="10"/>
+    <menuitem id="menu_cafm_space" name="Spaces" parent="menu_cafm_places" action="action_cafm_space" sequence="20"/>
+    <menuitem id="menu_cafm_equipment" name="Equipment" parent="menu_cafm_places" action="action_cafm_equipment" sequence="30"/>
+    <menuitem id="menu_cafm_site" name="Sites" parent="menu_cafm_places" action="action_cafm_site" sequence="40"/>
+    <menuitem id="menu_cafm_document" name="Papers" parent="menu_cafm_places" action="action_cafm_document" sequence="50"/>
+    <menuitem id="menu_cafm_contractors" name="Contractors" parent="menu_scidecs_cafm_root" sequence="40" groups="group_cafm_coordinator"/>
+    <menuitem id="menu_cafm_contractor" name="Contractors" parent="menu_cafm_contractors" action="action_cafm_contractor" sequence="10"/>
+    <menuitem id="menu_cafm_contract" name="Contracts" parent="menu_cafm_contractors" action="action_cafm_contract" sequence="20"/>
+    <menuitem id="menu_cafm_reports" name="Reports" parent="menu_scidecs_cafm_root" sequence="50" groups="group_cafm_coordinator"/>
+    <menuitem id="menu_cafm_late" name="Late Work" parent="menu_cafm_reports" action="action_cafm_late" sequence="10"/>
+    <menuitem id="menu_cafm_target_report" name="Targets Met" parent="menu_cafm_reports" action="action_cafm_target_report" sequence="20"/>
+    <menuitem id="menu_cafm_kind_report" name="Planned and Breakdown" parent="menu_cafm_reports" action="action_cafm_kind_report" sequence="30"/>
+    <menuitem id="menu_cafm_cost" name="Costs" parent="menu_cafm_reports" action="action_cafm_cost" sequence="40" groups="group_cafm_manager"/>
+    <menuitem id="menu_cafm_month_report" name="Building Report" parent="menu_cafm_reports" action="action_cafm_month_report" sequence="50"/>
+    <menuitem id="menu_cafm_config" name="Configuration" parent="menu_scidecs_cafm_root" sequence="90" groups="group_cafm_manager"/>
+    <menuitem id="menu_cafm_target" name="Targets" parent="menu_cafm_config" action="action_cafm_target" sequence="10"/>
+    <menuitem id="menu_cafm_team" name="Teams" parent="menu_cafm_config" action="action_cafm_team" sequence="20"/>
+    <menuitem id="menu_cafm_service" name="Kinds of Work" parent="menu_cafm_config" action="action_cafm_service" sequence="30"/>
+    <menuitem id="menu_cafm_checklist" name="Checklists" parent="menu_cafm_config" action="action_cafm_checklist" sequence="40"/>
+    <menuitem id="menu_cafm_hold_reason" name="Reasons for Waiting" parent="menu_cafm_config" action="action_cafm_hold_reason" sequence="50"/>
+    <menuitem id="menu_cafm_equipment_category" name="Equipment Categories" parent="menu_cafm_config" action="action_cafm_equipment_category" sequence="60"/>
+    <menuitem id="menu_cafm_space_type" name="Space Types" parent="menu_cafm_config" action="action_cafm_space_type" sequence="70"/>
+    <menuitem id="menu_cafm_example" name="Example Building" parent="menu_cafm_config" action="action_cafm_example" sequence="80"/>
+</odoo>
