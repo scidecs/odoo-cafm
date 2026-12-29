@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cafm_order_kanban" model="ir.ui.view">
+        <field name="name">cafm.order.kanban</field>
+        <field name="model">cafm.order</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="0" group_create="0" group_edit="0" group_delete="0" quick_create="0">
+                <field name="late"/>
+                <field name="contractor_id"/>
+                <templates>
+                    <t t-name="kanban-box"><div class="oe_kanban_global_click">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="text-muted"/>
+                            <field name="priority" widget="priority"/>
+                        </div>
+                        <field name="subject" class="fw-bold fs-5"/>
+                        <field name="equipment_id" invisible="not equipment_id"/>
+                        <field name="space_id" invisible="not space_id or equipment_id"/>
+                        <field name="building_id" class="text-muted"/>
+                        <div class="d-flex justify-content-between align-items-center gap-2 mt-2">
+                            <span invisible="not late" class="badge text-bg-danger">Late</span>
+                            <field name="complete_by" widget="remaining_days" invisible="state in ('done', 'closed', 'cancelled') or not complete_by"/>
+                            <field name="contractor_id" invisible="not contractor_id"/>
+                            <field name="technician_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </div>
+                        <field name="state" invisible="1"/>
+                    </div></t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_cafm_order_list" model="ir.ui.view">
+        <field name="name">cafm.order.list</field>
+        <field name="model">cafm.order</field>
+        <field name="arch" type="xml">
+            <tree string="Work Orders" decoration-danger="late" decoration-muted="state in ('closed', 'cancelled')">
+                <field name="late" column_invisible="1"/>
+                <field name="company_id" column_invisible="1"/>
+                <field name="site_id" column_invisible="1"/>
+                <field name="name" width="105px"/>
+                <field name="priority" widget="priority" optional="show"/>
+                <field name="subject"/>
+                <field name="building_id" optional="show"/>
+                <field name="space_id" optional="hide"/>
+                <field name="equipment_id" optional="show"/>
+                <field name="service_id" optional="hide"/>
+                <field name="kind" optional="hide"/>
+                <field name="team_id" optional="hide"/>
+                <field name="technician_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="contractor_id" optional="hide"/>
+                <field name="reported_on" optional="show"/>
+                <field name="complete_by" optional="show"/>
+                <field name="done_on" optional="hide"/>
+                <field name="response_result" optional="hide"/>
+                <field name="completion_result" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="cost_total" optional="hide" sum="Total" groups="scidecs_cafm.group_cafm_manager"/>
+                <field name="state" widget="badge" width="110px" decoration-info="state in ('new', 'assigned')" decoration-primary="state == 'progress'" decoration-warning="state == 'hold'" decoration-success="state in ('done', 'closed')"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cafm_order_form" model="ir.ui.view">
+        <field name="name">cafm.order.form</field>
+        <field name="model">cafm.order</field>
+        <field name="arch" type="xml">
+            <form string="Work Order"><field name="closed_on" invisible="1"/><field name="contract_id" invisible="1"/><field name="signed_by" invisible="1" readonly="1"/><field name="contractor_id" invisible="1" readonly="1"/><field name="is_open" invisible="1"/><field name="plan_line_id" invisible="1"/><field name="purchase_count" invisible="1"/><field name="reopened" invisible="1"/><field name="started_on" invisible="1"/>
+                <header>
+                    <button name="action_take" type="object" string="I Take It" invisible="not id or state != 'new'" groups="scidecs_cafm.group_cafm_technician"/>
+                    <button name="action_start" type="object" string="Start Work" class="btn-primary" invisible="not id or state not in ('new', 'assigned', 'progress') or my_timer" groups="scidecs_cafm.group_cafm_technician"/>
+                    <button name="action_stop" type="object" string="Stop My Clock" invisible="not my_timer" groups="scidecs_cafm.group_cafm_technician"/>
+                    <button name="action_resume" type="object" string="Go On" class="btn-primary" invisible="state != 'hold'" groups="scidecs_cafm.group_cafm_technician"/>
+                    <button name="action_done" type="object" string="Work Is Done" class="btn-primary" invisible="state not in ('assigned', 'progress')" groups="scidecs_cafm.group_cafm_technician"/>
+                    <button name="action_ask_hold" type="object" string="Put on Hold" invisible="not id or state not in ('new', 'assigned', 'progress')" groups="scidecs_cafm.group_cafm_technician"/>
+                    <button name="action_close" type="object" string="Close" class="btn-primary" invisible="state != 'done'" groups="scidecs_cafm.group_cafm_coordinator"/>
+                    <button name="action_reopen" type="object" string="Open Again" invisible="state not in ('done', 'closed', 'cancelled')" groups="scidecs_cafm.group_cafm_coordinator"/>
+                    <button name="action_follow_up" type="object" string="Follow-up Order" invisible="not id or state in ('new', 'cancelled')" groups="scidecs_cafm.group_cafm_technician"/>
+                    <button name="action_ask_join" type="object" string="Same as Another" invisible="not id or state not in ('new', 'assigned')" groups="scidecs_cafm.group_cafm_coordinator"/>
+                    <button name="action_cancel" type="object" string="Cancel Order" confirm="Cancel this work order?" invisible="not id or state not in ('new', 'assigned', 'progress', 'hold')" groups="scidecs_cafm.group_cafm_coordinator"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,assigned,progress,done,closed"/>
+                </header>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not late">A target of this work order is missed.</div>
+                <div class="alert alert-info mb-0" role="status" invisible="not in_warranty or state in ('done', 'closed', 'cancelled')">
+                    This equipment is under warranty. <span invisible="not supplier_id">Supplier: <field name="supplier_id" class="oe_inline"/></span>
+                </div>
+                <div class="alert alert-warning mb-0" role="status" invisible="answer != 'not' or state in ('done', 'closed')">The requester says that it is not fixed.</div>
+                <div class="alert alert-info mb-0" role="status" invisible="not duplicate_of_id">The same problem as <field name="duplicate_of_id" class="oe_inline"/>.</div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_purchases" type="object" class="oe_stat_button" icon="fa-shopping-cart" invisible="not purchase_count" groups="purchase.group_purchase_user">
+                            <field name="purchase_count" widget="statinfo" string="Purchases"/>
+                        </button>
+                    </div>
+                    <field name="id" invisible="1"/>
+                    <field name="late" invisible="1"/>
+                    <field name="my_timer" invisible="1"/>
+                    <field name="can_plan" invisible="1"/><field name="contract_cover" invisible="1"/>
+                    <field name="in_warranty" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="on_pause" invisible="1"/>
+                    <div class="oe_title mw-100">
+                        <span class="text-muted" invisible="not id"><field name="name"/></span>
+                        <h1 class="d-flex"><field name="priority" widget="priority" class="me-2" readonly="not can_plan or state in ('closed', 'cancelled')"/>
+                            <field name="subject" class="flex-grow-1" placeholder="What is wrong?" readonly="(id and not can_plan) or state in ('closed', 'cancelled')"/></h1>
+                    </div>
+                    <group>
+                        <group string="Where">
+                            <field name="equipment_id" options="{'no_create': True}" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="space_id" options="{'no_create': True}" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="floor_id" options="{'no_create': True}" readonly="(id and not can_plan) or state in ('closed', 'cancelled')" invisible="not building_id"/>
+                            <field name="building_id" options="{'no_create': True}" readonly="(id and not can_plan) or state in ('closed', 'cancelled')"/>
+                            <field name="site_id" options="{'no_create': True}" readonly="(id and not can_plan) or state in ('closed', 'cancelled')"/>
+                        </group>
+                        <group string="Who">
+                            <field name="service_id" options="{'no_create': True}" readonly="(id and not can_plan) or state in ('closed', 'cancelled')"/>
+                            <field name="kind" readonly="not can_plan or state in ('closed', 'cancelled')"/>
+                            <field name="team_id" options="{'no_create': True}" readonly="not can_plan or state in ('closed', 'cancelled')" groups="scidecs_cafm.group_cafm_technician"/>
+                            <field name="technician_id" widget="many2one_avatar_user" options="{'no_create': True}" readonly="not can_plan or state in ('closed', 'cancelled')"/>
+                            <field name="helper_ids" widget="many2many_avatar_user" options="{'no_create': True}" readonly="not can_plan or state in ('closed', 'cancelled')" groups="scidecs_cafm.group_cafm_technician"/>
+                            <field name="contractor_id" options="{'no_create': True}" readonly="not can_plan or state in ('closed', 'cancelled')" groups="scidecs_cafm.group_cafm_technician"/>
+                            <field name="contract_id" invisible="not contract_id" groups="scidecs_cafm.group_cafm_technician"/>
+                            <field name="contract_cover" invisible="not contract_cover" groups="scidecs_cafm.group_cafm_technician"/>
+                            <field name="worker_ids" widget="many2many_tags" options="{'no_create': True}" invisible="not contractor_id" readonly="not can_plan or state in ('closed', 'cancelled')" groups="scidecs_cafm.group_cafm_technician"/>
+                        </group>
+                        <group string="Reported">
+                            <field name="requester" readonly="not can_plan or state in ('closed', 'cancelled')"/>
+                            <field name="phone" widget="phone" readonly="(id and not can_plan) or state in ('closed', 'cancelled')"/>
+                            <field name="email" widget="email" readonly="not can_plan or state in ('closed', 'cancelled')" groups="scidecs_cafm.group_cafm_technician"/>
+                            <field name="source" invisible="not id"/>
+                            <field name="answer" invisible="not answer"/>
+                            <field name="follow_up_of_id" invisible="not follow_up_of_id"/>
+                        </group>
+                        <group string="When">
+                            <field name="reported_on" readonly="not can_plan or state in ('closed', 'cancelled')"/>
+                            <field name="visit_on" readonly="not can_plan or state in ('closed', 'cancelled')"/>
+                            <field name="respond_by" invisible="not respond_by or responded_on"/>
+                            <field name="responded_on" invisible="not responded_on"/>
+                            <field name="response_result" widget="badge" decoration-success="response_result == 'met'" decoration-danger="response_result == 'missed'" invisible="not response_result"/>
+                            <label for="complete_by" invisible="not complete_by"/>
+                            <div invisible="not complete_by"><field name="complete_by" class="oe_inline"/> <span invisible="not on_pause" class="badge text-bg-warning">Clock stopped</span></div>
+                            <field name="done_on" invisible="not done_on"/>
+                            <field name="completion_result" widget="badge" decoration-success="completion_result == 'met'" decoration-danger="completion_result == 'missed'" invisible="not completion_result"/>
+                        </group>
+                    </group>
+                    <group><field name="description" readonly="(id and not can_plan) or state in ('closed', 'cancelled')" placeholder="Details"/></group>
+                    <notebook>
+                        <page string="Work" name="work" groups="scidecs_cafm.group_cafm_technician">
+                            <group>
+                                <field name="work_done" readonly="state in ('closed', 'cancelled')"/>
+                                <field name="cause" readonly="state in ('closed', 'cancelled')" placeholder="For example wear, wrong use, leak"/>
+                            </group>
+                            <field name="time_ids" context="{'default_order_id': id}" readonly="not is_open">
+                                <tree editable="bottom">
+                                    <field name="user_id" widget="many2one_avatar_user" readonly="not parent.can_plan" force_save="1"/>
+                                    <field name="start"/>
+                                    <field name="end"/>
+                                    <field name="hours" widget="float_time" sum="Hours"/>
+                                    <field name="note" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="cost" optional="show" groups="scidecs_cafm.group_cafm_manager"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Checklist" name="checks" groups="scidecs_cafm.group_cafm_technician">
+                            <button name="action_all_good" type="object" string="The Rest Is Good" class="btn-secondary mb-2" invisible="not is_open"/>
+                            <field name="check_ids" readonly="not is_open">
+                                <tree editable="bottom" decoration-danger="state == 'bad'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" readonly="not parent.can_plan"/>
+                                    <field name="kind" readonly="not parent.can_plan"/>
+                                    <field name="result" readonly="kind == 'text'" widget="badge" decoration-success="result == 'good'" decoration-danger="result == 'bad'"/>
+                                    <field name="value" invisible="kind != 'number'"/>
+                                    <field name="unit" readonly="not parent.can_plan" optional="show"/>
+                                    <field name="measured" invisible="kind != 'number' or value != 0" optional="hide"/>
+                                    <field name="limited" readonly="not parent.can_plan" optional="hide"/>
+                                    <field name="low" readonly="not parent.can_plan" invisible="not limited" optional="show"/>
+                                    <field name="high" readonly="not parent.can_plan" invisible="not limited" optional="show"/>
+                                    <field name="text"/>
+                                    <field name="required" readonly="not parent.can_plan" optional="hide"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'good'" decoration-danger="state == 'bad'"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Parts" name="parts" groups="scidecs_cafm.group_cafm_technician">
+                            <button name="action_buy" type="object" string="Buy" class="btn-secondary mb-2" invisible="not id or not is_open" groups="purchase.group_purchase_user"/>
+                            <field name="part_ids" readonly="not is_open">
+                                <tree editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="stocked" column_invisible="1"/>
+                                    <field name="used" column_invisible="1"/>
+                                    <field name="product_id" readonly="used"/>
+                                    <field name="quantity" readonly="used"/>
+                                    <field name="available" invisible="not stocked" decoration-danger="available &lt; quantity and not used"/>
+                                    <field name="ordered" widget="boolean" optional="show"/>
+                                    <field name="used_by_id" widget="many2one_avatar_user" optional="show"/>
+                                    <field name="cost" optional="show" sum="Cost" groups="scidecs_cafm.group_cafm_manager"/>
+                                    <button name="action_use" type="object" string="Used" class="btn-secondary" invisible="used or not id"/>
+                                    <button name="action_give_back" type="object" string="Give Back" class="btn-secondary" invisible="not used"/>
+                                    <field name="id" column_invisible="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Photos" name="photos" groups="scidecs_cafm.group_cafm_technician">
+                            <field name="photo_ids" mode="kanban" readonly="state in ('closed', 'cancelled')">
+                                <kanban>
+                                    <field name="id"/>
+                                    <templates>
+                                        <t t-name="kanban-box"><div class="oe_kanban_global_click">
+                                            <field name="image" widget="image" options="{'size': [200, 200]}"/>
+                                            <div class="d-flex justify-content-between"><field name="moment"/><field name="note"/></div>
+                                        </div></t>
+                                    </templates>
+                                </kanban>
+                                <form><group><field name="image" widget="image"/><field name="moment"/><field name="note"/></group></form>
+                            </field>
+                            <group string="Signature" invisible="not signed_by">
+                                <field name="signature" widget="image" options="{'size': [300, 100]}" nolabel="1" readonly="1"/>
+                                <field name="signed_by" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Waiting" name="holds" groups="scidecs_cafm.group_cafm_technician">
+                            <field name="hold_ids" readonly="1">
+                                <tree><field name="name"/><field name="note"/><field name="start"/><field name="end"/><field name="stops_clock"/></tree>
+                            </field>
+                        </page>
+                        <page string="Costs" name="costs" groups="scidecs_cafm.group_cafm_manager">
+                            <group><group>
+                                <field name="cost_labour"/>
+                                <field name="cost_parts"/>
+                                <field name="cost_bought"/>
+                                <field name="cost_total" class="fw-bold"/>
+                            </group></group>
+                        </page>
+                        <page string="More" name="more" invisible="not id" groups="scidecs_cafm.group_cafm_technician">
+                            <group>
+                                <field name="page_url" widget="CopyClipboardChar"/>
+                                <field name="plan_line_id" invisible="not plan_line_id"/>
+                                <field name="started_on" invisible="not started_on"/>
+                                <field name="closed_on" invisible="not closed_on"/>
+                                <field name="reopened" invisible="not reopened"/>
+                                <field name="duplicate_ids" widget="many2many_tags"/>
+                                <field name="follow_up_ids" widget="many2many_tags"/>
+                            </group>
+                            <button name="action_phone_page" type="object" string="Open the Phone Page" class="btn-link"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cafm_order_search" model="ir.ui.view">
+        <field name="name">cafm.order.search</field>
+        <field name="model">cafm.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="subject" filter_domain="['|', ('subject', 'ilike', self), ('name', 'ilike', self)]" string="Work Order"/>
+                <field name="building_id"/>
+                <field name="space_id"/>
+                <field name="equipment_id"/>
+                <field name="requester"/>
+                <field name="technician_id"/>
+                <field name="contractor_id"/>
+                <filter name="open" string="Open" domain="[('is_open', '=', True)]"/>
+                <filter name="late" string="Late" domain="[('late', '=', True)]"/>
+                <filter name="mine" string="Mine" domain="['|', ('technician_id', '=', uid), ('helper_ids', 'in', uid)]"/>
+                <filter name="nobody" string="Nobody Assigned" domain="[('is_open', '=', True), ('technician_id', '=', False), ('contractor_id', '=', False)]"/>
+                <separator/>
+                <filter name="breakdown" string="Breakdowns" domain="[('kind', '=', 'breakdown')]"/>
+                <filter name="planned" string="Planned" domain="[('kind', '=', 'planned')]"/>
+                <separator/>
+                <filter name="missed" string="Target Missed" domain="['|', ('response_result', '=', 'missed'), ('completion_result', '=', 'missed')]"/>
+                <filter name="not_fixed" string="Reopened" domain="[('reopened', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="reported" string="Reported" date="reported_on"/>
+                <filter name="done_date" string="Done" date="done_on"/>
+                <group>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="by_building" string="Building" context="{'group_by': 'building_id'}"/>
+                    <filter name="by_equipment" string="Equipment" context="{'group_by': 'equipment_id'}"/>
+                    <filter name="by_service" string="Kind of Work" context="{'group_by': 'service_id'}"/>
+                    <filter name="by_kind" string="Breakdown or Planned" context="{'group_by': 'kind'}"/>
+                    <filter name="by_technician" string="Technician" context="{'group_by': 'technician_id'}"/>
+                    <filter name="by_contractor" string="Contractor" context="{'group_by': 'contractor_id'}"/>
+                    <filter name="by_month" string="Month" context="{'group_by': 'reported_on:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_cafm_order_calendar" model="ir.ui.view">
+        <field name="name">cafm.order.calendar</field>
+        <field name="model">cafm.order</field>
+        <field name="arch" type="xml">
+            <calendar date_start="complete_by" color="technician_id" mode="month" quick_create="0">
+                <field name="subject"/>
+                <field name="building_id"/>
+                <field name="technician_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_cafm_order_pivot" model="ir.ui.view">
+        <field name="name">cafm.order.pivot</field>
+        <field name="model">cafm.order</field>
+        <field name="arch" type="xml">
+            <pivot><field name="building_id" type="row"/><field name="kind" type="col"/></pivot>
+        </field>
+    </record>
+    <record id="view_cafm_order_graph" model="ir.ui.view">
+        <field name="name">cafm.order.graph</field>
+        <field name="model">cafm.order</field>
+        <field name="arch" type="xml">
+            <graph type="bar"><field name="building_id"/><field name="kind"/></graph>
+        </field>
+    </record>
+    <!-- The same tables with money, for the manager -->
+    <record id="view_cafm_order_pivot_cost" model="ir.ui.view">
+        <field name="name">cafm.order.pivot.cost</field>
+        <field name="model">cafm.order</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <pivot><field name="building_id" type="row"/><field name="equipment_id" type="row"/>
+                <field name="cost_labour" type="measure"/><field name="cost_parts" type="measure"/><field name="cost_bought" type="measure"/><field name="cost_total" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_cafm_order_graph_cost" model="ir.ui.view">
+        <field name="name">cafm.order.graph.cost</field>
+        <field name="model">cafm.order</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <graph type="bar"><field name="building_id"/><field name="kind"/><field name="cost_total" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="view_cafm_order_pivot_target" model="ir.ui.view">
+        <field name="name">cafm.order.pivot.target</field>
+        <field name="model">cafm.order</field>
+        <field name="priority">31</field>
+        <field name="arch" type="xml">
+            <pivot><field name="service_id" type="row"/><field name="completion_result" type="col"/><field name="hours" type="measure" invisible="1"/></pivot>
+        </field>
+    </record>
+    <record id="view_cafm_order_graph_target" model="ir.ui.view">
+        <field name="name">cafm.order.graph.target</field>
+        <field name="model">cafm.order</field>
+        <field name="priority">31</field>
+        <field name="arch" type="xml">
+            <graph type="bar"><field name="done_on" interval="month"/><field name="completion_result"/></graph>
+        </field>
+    </record>
+
+    <record id="action_cafm_order_board" model="ir.actions.act_window">
+        <field name="name">Board</field>
+        <field name="res_model">cafm.order</field>
+        <field name="view_mode">kanban,tree,calendar,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No open work order</p>
+            <p>Requests from the QR codes, from staff and from maintenance plans arrive here. To look around first, open Configuration, Example Building.</p></field>
+    </record>
+    <record id="action_cafm_order" model="ir.actions.act_window">
+        <field name="name">Work Orders</field>
+        <field name="res_model">cafm.order</field>
+        <field name="view_mode">tree,kanban,calendar,form,pivot,graph</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No work order yet</p></field>
+    </record>
+    <record id="action_cafm_order_mine" model="ir.actions.act_window">
+        <field name="name">My Requests</field>
+        <field name="res_model">cafm.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('requested_by_id', '=', uid)]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Report a problem</p><p>Choose the place, write what is wrong, and follow here how it gets on.</p></field>
+    </record>
+    <record id="action_cafm_cost" model="ir.actions.act_window">
+        <field name="name">Costs</field>
+        <field name="res_model">cafm.order</field>
+        <field name="view_mode">pivot,graph,tree,form</field>
+        <field name="domain">[('state', '!=', 'cancelled')]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_cafm_order_pivot_cost'), 'sequence': 1}), (0, 0, {'view_mode': 'graph', 'view_id': ref('view_cafm_order_graph_cost'), 'sequence': 2})]"/>
+    </record>
+    <record id="action_cafm_target_report" model="ir.actions.act_window">
+        <field name="name">Targets Met</field>
+        <field name="res_model">cafm.order</field>
+        <field name="view_mode">graph,pivot,tree,form</field>
+        <field name="domain">[('completion_result', '!=', False)]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'graph', 'view_id': ref('view_cafm_order_graph_target'), 'sequence': 1}), (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_cafm_order_pivot_target'), 'sequence': 2})]"/>
+    </record>
+    <record id="action_cafm_kind_report" model="ir.actions.act_window">
+        <field name="name">Planned and Breakdown</field>
+        <field name="res_model">cafm.order</field>
+        <field name="view_mode">graph,pivot,tree,form</field>
+        <field name="domain">[('state', '!=', 'cancelled')]</field>
+    </record>
+    <record id="action_cafm_late" model="ir.actions.act_window">
+        <field name="name">Late Work</field>
+        <field name="res_model">cafm.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('late', '=', True)]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing is late</p></field>
+    </record>
+    <record id="action_cafm_my_day" model="ir.actions.act_url">
+        <field name="name">My Jobs (Phone)</field>
+        <field name="url">/cafm/my</field>
+        <field name="target">self</field>
+    </record>
+
+    <record id="view_purchase_order_form_cafm" model="ir.ui.view">
+        <field name="name">purchase.order.form.cafm</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_ref" position="after"><field name="cafm_order_id" options="{'no_create': True}"/></field>
+        </field>
+    </record>
+</odoo>

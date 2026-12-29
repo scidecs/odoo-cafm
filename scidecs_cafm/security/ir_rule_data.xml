@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_cafm_order_requester" model="ir.rule">
+        <field name="name">cafm.order: requester</field>
+        <field name="model_id" ref="model_cafm_order"/>
+        <field name="groups" eval="[(4, ref('group_cafm_requester'))]"/>
+        <field name="domain_force">[('requested_by_id', '=', user.id)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_cafm_order_technician" model="ir.rule">
+        <field name="name">cafm.order: technician</field>
+        <field name="model_id" ref="model_cafm_order"/>
+        <field name="groups" eval="[(4, ref('group_cafm_technician'))]"/>
+        <field name="domain_force">['|', '|', ('technician_id', '=', user.id), ('helper_ids', 'in', user.id), ('team_id.member_ids', 'in', user.id)]</field>
+    </record>
+    <record id="rule_cafm_order_coordinator" model="ir.rule">
+        <field name="name">cafm.order: coordinator</field>
+        <field name="model_id" ref="model_cafm_order"/>
+        <field name="groups" eval="[(4, ref('group_cafm_coordinator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_cafm_order_manager" model="ir.rule">
+        <field name="name">cafm.order: manager</field>
+        <field name="model_id" ref="model_cafm_order"/>
+        <field name="groups" eval="[(4, ref('group_cafm_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_cafm_hold_technician" model="ir.rule">
+        <field name="name">cafm.hold: technician</field>
+        <field name="model_id" ref="model_cafm_hold"/>
+        <field name="groups" eval="[(4, ref('group_cafm_technician'))]"/>
+        <field name="domain_force">['|', '|', ('order_id.technician_id', '=', user.id), ('order_id.helper_ids', 'in', user.id), ('order_id.team_id.member_ids', 'in', user.id)]</field>
+    </record>
+    <record id="rule_cafm_photo_technician" model="ir.rule">
+        <field name="name">cafm.photo: technician</field>
+        <field name="model_id" ref="model_cafm_photo"/>
+        <field name="groups" eval="[(4, ref('group_cafm_technician'))]"/>
+        <field name="domain_force">['|', '|', ('order_id.technician_id', '=', user.id), ('order_id.helper_ids', 'in', user.id), ('order_id.team_id.member_ids', 'in', user.id)]</field>
+    </record>
+    <record id="rule_cafm_photo_coordinator" model="ir.rule">
+        <field name="name">cafm.photo: coordinator</field>
+        <field name="model_id" ref="model_cafm_photo"/>
+        <field name="groups" eval="[(4, ref('group_cafm_coordinator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_cafm_order_check_technician" model="ir.rule">
+        <field name="name">cafm.order.check: technician</field>
+        <field name="model_id" ref="model_cafm_order_check"/>
+        <field name="groups" eval="[(4, ref('group_cafm_technician'))]"/>
+        <field name="domain_force">['|', '|', ('order_id.technician_id', '=', user.id), ('order_id.helper_ids', 'in', user.id), ('order_id.team_id.member_ids', 'in', user.id)]</field>
+    </record>
+    <record id="rule_cafm_order_check_coordinator" model="ir.rule">
+        <field name="name">cafm.order.check: coordinator</field>
+        <field name="model_id" ref="model_cafm_order_check"/>
+        <field name="groups" eval="[(4, ref('group_cafm_coordinator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_cafm_order_time_technician" model="ir.rule">
+        <field name="name">cafm.order.time: technician</field>
+        <field name="model_id" ref="model_cafm_order_time"/>
+        <field name="groups" eval="[(4, ref('group_cafm_technician'))]"/>
+        <field name="domain_force">['|', '|', ('order_id.technician_id', '=', user.id), ('order_id.helper_ids', 'in', user.id), ('order_id.team_id.member_ids', 'in', user.id)]</field>
+    </record>
+    <record id="rule_cafm_order_time_coordinator" model="ir.rule">
+        <field name="name">cafm.order.time: coordinator</field>
+        <field name="model_id" ref="model_cafm_order_time"/>
+        <field name="groups" eval="[(4, ref('group_cafm_coordinator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_cafm_order_part_technician" model="ir.rule">
+        <field name="name">cafm.order.part: technician</field>
+        <field name="model_id" ref="model_cafm_order_part"/>
+        <field name="groups" eval="[(4, ref('group_cafm_technician'))]"/>
+        <field name="domain_force">['|', '|', ('order_id.technician_id', '=', user.id), ('order_id.helper_ids', 'in', user.id), ('order_id.team_id.member_ids', 'in', user.id)]</field>
+    </record>
+    <record id="rule_cafm_order_part_coordinator" model="ir.rule">
+        <field name="name">cafm.order.part: coordinator</field>
+        <field name="model_id" ref="model_cafm_order_part"/>
+        <field name="groups" eval="[(4, ref('group_cafm_coordinator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_cafm_hold_coordinator" model="ir.rule">
+        <field name="name">cafm.hold: coordinator</field>
+        <field name="model_id" ref="model_cafm_hold"/>
+        <field name="groups" eval="[(4, ref('group_cafm_coordinator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_cafm_site_company" model="ir.rule">
+        <field name="name">cafm.site: own companies</field>
+        <field name="model_id" ref="model_cafm_site"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_building_company" model="ir.rule">
+        <field name="name">cafm.building: own companies</field>
+        <field name="model_id" ref="model_cafm_building"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_floor_company" model="ir.rule">
+        <field name="name">cafm.floor: own companies</field>
+        <field name="model_id" ref="model_cafm_floor"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_space_company" model="ir.rule">
+        <field name="name">cafm.space: own companies</field>
+        <field name="model_id" ref="model_cafm_space"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_equipment_company" model="ir.rule">
+        <field name="name">cafm.equipment: own companies</field>
+        <field name="model_id" ref="model_cafm_equipment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_team_company" model="ir.rule">
+        <field name="name">cafm.team: own companies</field>
+        <field name="model_id" ref="model_cafm_team"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_plan_company" model="ir.rule">
+        <field name="name">cafm.plan: own companies</field>
+        <field name="model_id" ref="model_cafm_plan"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_plan_line_company" model="ir.rule">
+        <field name="name">cafm.plan.line: own companies</field>
+        <field name="model_id" ref="model_cafm_plan_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_contractor_company" model="ir.rule">
+        <field name="name">cafm.contractor: own companies</field>
+        <field name="model_id" ref="model_cafm_contractor"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_worker_company" model="ir.rule">
+        <field name="name">cafm.worker: own companies</field>
+        <field name="model_id" ref="model_cafm_worker"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_contract_company" model="ir.rule">
+        <field name="name">cafm.contract: own companies</field>
+        <field name="model_id" ref="model_cafm_contract"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_meter_company" model="ir.rule">
+        <field name="name">cafm.meter: own companies</field>
+        <field name="model_id" ref="model_cafm_meter"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_order_company" model="ir.rule">
+        <field name="name">cafm.order: own companies</field>
+        <field name="model_id" ref="model_cafm_order"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_order_time_company" model="ir.rule">
+        <field name="name">cafm.order.time: own companies</field>
+        <field name="model_id" ref="model_cafm_order_time"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_order_part_company" model="ir.rule">
+        <field name="name">cafm.order.part: own companies</field>
+        <field name="model_id" ref="model_cafm_order_part"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_target_company" model="ir.rule">
+        <field name="name">cafm.target: own companies</field>
+        <field name="model_id" ref="model_cafm_target"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_checklist_company" model="ir.rule">
+        <field name="name">cafm.checklist: own companies</field>
+        <field name="model_id" ref="model_cafm_checklist"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_document_company" model="ir.rule">
+        <field name="name">cafm.document: own companies</field>
+        <field name="model_id" ref="model_cafm_document"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_hold_company" model="ir.rule">
+        <field name="name">cafm.hold: own companies</field>
+        <field name="model_id" ref="model_cafm_hold"/>
+        <field name="domain_force">[('order_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_photo_company" model="ir.rule">
+        <field name="name">cafm.photo: own companies</field>
+        <field name="model_id" ref="model_cafm_photo"/>
+        <field name="domain_force">[('order_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_order_check_company" model="ir.rule">
+        <field name="name">cafm.order.check: own companies</field>
+        <field name="model_id" ref="model_cafm_order_check"/>
+        <field name="domain_force">[('order_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_plan_part_company" model="ir.rule">
+        <field name="name">cafm.plan.part: own companies</field>
+        <field name="model_id" ref="model_cafm_plan_part"/>
+        <field name="domain_force">[('plan_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cafm_checklist_point_company" model="ir.rule">
+        <field name="name">cafm.checklist.point: own companies</field>
+        <field name="model_id" ref="model_cafm_checklist_point"/>
+        <field name="domain_force">['|', ('checklist_id.company_id', '=', False), ('checklist_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

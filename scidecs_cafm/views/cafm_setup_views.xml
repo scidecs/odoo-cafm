@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cafm_team_list" model="ir.ui.view">
+        <field name="name">cafm.team.list</field><field name="model">cafm.team</field>
+        <field name="arch" type="xml"><tree><field name="name"/><field name="leader_id" widget="many2one_avatar_user"/><field name="member_ids" widget="many2many_avatar_user"/><field name="currency_id" column_invisible="1"/><field name="hour_cost" groups="scidecs_cafm.group_cafm_manager"/><field name="company_id" groups="base.group_multi_company" optional="show"/></tree></field>
+    </record>
+    <record id="view_cafm_team_form" model="ir.ui.view">
+        <field name="name">cafm.team.form</field><field name="model">cafm.team</field>
+        <field name="arch" type="xml"><form><sheet><field name="currency_id" invisible="1"/><group><group><field name="name"/><field name="leader_id" widget="many2one_avatar_user"/></group><group><field name="hour_cost" groups="scidecs_cafm.group_cafm_manager"/><field name="company_id" groups="base.group_multi_company"/></group></group>
+            <group><field name="member_ids" widget="many2many_avatar_user"/></group></sheet></form></field>
+    </record>
+    <record id="action_cafm_team" model="ir.actions.act_window"><field name="name">Teams</field><field name="res_model">cafm.team</field><field name="view_mode">tree,form</field></record>
+
+    <record id="view_cafm_service_list" model="ir.ui.view">
+        <field name="name">cafm.service.list</field><field name="model">cafm.service</field>
+        <field name="arch" type="xml"><tree editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="team_id"/><field name="priority"/><field name="public"/></tree></field>
+    </record>
+    <record id="action_cafm_service" model="ir.actions.act_window"><field name="name">Kinds of Work</field><field name="res_model">cafm.service</field><field name="view_mode">tree</field></record>
+
+    <record id="view_cafm_target_list" model="ir.ui.view">
+        <field name="name">cafm.target.list</field><field name="model">cafm.target</field>
+        <field name="arch" type="xml"><tree editable="bottom"><field name="priority"/><field name="site_id" placeholder="All"/><field name="service_id" placeholder="All"/><field name="response_hours" width="130px"/><field name="completion_hours" width="130px"/><field name="clock"/><field name="response_by"/><field name="company_id" groups="base.group_multi_company" optional="show"/></tree></field>
+    </record>
+    <record id="action_cafm_target" model="ir.actions.act_window">
+        <field name="name">Targets</field><field name="res_model">cafm.target</field><field name="view_mode">tree</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">How fast should somebody come?</p><p>The closest line counts: site and kind of work, then site, then kind of work, then the general one.</p></field>
+    </record>
+
+    <record id="view_cafm_hold_reason_list" model="ir.ui.view">
+        <field name="name">cafm.hold.reason.list</field><field name="model">cafm.hold.reason</field>
+        <field name="arch" type="xml"><tree editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="stops_clock"/></tree></field>
+    </record>
+    <record id="action_cafm_hold_reason" model="ir.actions.act_window"><field name="name">Reasons for Waiting</field><field name="res_model">cafm.hold.reason</field><field name="view_mode">tree</field></record>
+    <record id="view_cafm_equipment_category_list" model="ir.ui.view">
+        <field name="name">cafm.equipment.category.list</field><field name="model">cafm.equipment.category</field>
+        <field name="arch" type="xml"><tree editable="bottom"><field name="name"/><field name="service_id"/></tree></field>
+    </record>
+    <record id="action_cafm_equipment_category" model="ir.actions.act_window"><field name="name">Equipment Categories</field><field name="res_model">cafm.equipment.category</field><field name="view_mode">tree</field></record>
+    <record id="view_cafm_space_type_list" model="ir.ui.view">
+        <field name="name">cafm.space.type.list</field><field name="model">cafm.space.type</field>
+        <field name="arch" type="xml"><tree editable="bottom"><field name="name"/></tree></field>
+    </record>
+    <record id="action_cafm_space_type" model="ir.actions.act_window"><field name="name">Space Types</field><field name="res_model">cafm.space.type</field><field name="view_mode">tree</field></record>
+
+    <record id="view_cafm_hold_ask" model="ir.ui.view">
+        <field name="name">cafm.hold.ask</field><field name="model">cafm.hold.ask</field>
+        <field name="arch" type="xml"><form><field name="stops_clock" invisible="1"/><group><field name="order_id" invisible="1"/><field name="reason_id" options="{'no_create': True}"/><field name="note"/></group>
+            <p class="text-muted" invisible="not reason_id or not stops_clock">The clock of the completion target stops until the work goes on.</p><p class="text-muted" invisible="not reason_id or stops_clock">The clock of the completion target goes on.</p>
+            <footer><button name="action_hold" type="object" string="Put on Hold" class="btn-primary"/><button string="Back" special="cancel" class="btn-secondary"/></footer></form></field>
+    </record>
+    <record id="view_cafm_join" model="ir.ui.view">
+        <field name="name">cafm.join</field><field name="model">cafm.join</field>
+        <field name="arch" type="xml"><form><group><field name="site_id" invisible="1"/><field name="order_id" readonly="1" force_save="1"/><field name="other_id" options="{'no_create': True}"/></group><p class="text-muted">This request is closed. Its requester sees from now on how the other one gets on.</p>
+            <footer><button name="action_join" type="object" string="Join" class="btn-primary"/><button string="Back" special="cancel" class="btn-secondary"/></footer></form></field>
+    </record>
+    <record id="view_cafm_buy" model="ir.ui.view">
+        <field name="name">cafm.buy</field><field name="model">cafm.buy</field>
+        <field name="arch" type="xml"><form><field name="order_id" invisible="1"/><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/>
+            <group><field name="partner_id"/></group>
+            <group string="Parts"><field name="part_ids" nolabel="1" colspan="2" options="{'no_create': True}"><tree><field name="product_id"/><field name="quantity"/><field name="available"/></tree></field></group>
+            <group string="Work of a Contractor"><field name="service_id"/><field name="service_text" invisible="not service_id"/><field name="service_price" invisible="not service_id"/></group>
+            <footer><button name="action_buy" type="object" string="Make Draft Order" class="btn-primary"/><button string="Back" special="cancel" class="btn-secondary"/></footer></form></field>
+    </record>
+    <record id="view_cafm_month_report" model="ir.ui.view">
+        <field name="name">cafm.month.report</field><field name="model">cafm.month.report</field>
+        <field name="arch" type="xml"><form><group><group><field name="site_id" options="{'no_create': True}"/><field name="building_id" options="{'no_create': True}" placeholder="All buildings"/></group><group><field name="date_from"/><field name="date_to"/><field name="with_costs" groups="scidecs_cafm.group_cafm_manager"/></group></group>
+            <footer><button name="action_print" type="object" string="Print" class="btn-primary"/><button string="Back" special="cancel" class="btn-secondary"/></footer></form></field>
+    </record>
+    <record id="action_cafm_month_report" model="ir.actions.act_window"><field name="name">Building Report</field><field name="res_model">cafm.month.report</field><field name="view_mode">form</field><field name="target">new</field></record>
+    <record id="view_cafm_example" model="ir.ui.view">
+        <field name="name">cafm.example</field><field name="model">cafm.example</field>
+        <field name="arch" type="xml"><form><field name="loaded" invisible="1"/>
+            <p invisible="loaded">Adds an invented site with two buildings, rooms, machines, work orders, a plan and contractors, so that you can look around. Every name in it is made up.</p>
+            <p invisible="not loaded">The example is loaded. Remove it before you start for real: it takes away the example site with everything on it, and the example plans and contracts. Parts and contacts of the example are archived.</p>
+            <footer><button name="action_load" type="object" string="Load Example" class="btn-primary" invisible="loaded"/><button name="action_remove" type="object" string="Remove Example" class="btn-primary" invisible="not loaded" confirm="Remove the example site with all its work orders, and the example plans and contracts?"/>
+                <button string="Back" special="cancel" class="btn-secondary"/></footer></form></field>
+    </record>
+    <record id="action_cafm_example" model="ir.actions.act_window"><field name="name">Example Building</field><field name="res_model">cafm.example</field><field name="view_mode">form</field><field name="target">new</field></record>
+</odoo>

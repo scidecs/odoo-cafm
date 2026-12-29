@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cafm_site_list" model="ir.ui.view">
+        <field name="name">cafm.site.list</field><field name="model">cafm.site</field>
+        <field name="arch" type="xml">
+            <tree><field name="code"/><field name="name"/><field name="city"/><field name="manager_id" widget="many2one_avatar_user"/><field name="building_count" string="Buildings"/><field name="order_count"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/></tree>
+        </field>
+    </record>
+    <record id="view_cafm_site_form" model="ir.ui.view">
+        <field name="name">cafm.site.form</field><field name="model">cafm.site</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_orders" type="object" class="oe_stat_button" icon="fa-wrench"><field name="order_count" widget="statinfo" string="Open Orders"/></button>
+                    </div>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="For example Tamarind Lane Park"/></h1></div>
+                    <group>
+                        <group><field name="code"/><field name="street"/><field name="city"/><field name="phone" widget="phone"/><field name="manager_id" widget="many2one_avatar_user"/></group>
+                        <group><field name="calendar_id"/><field name="tz"/><field name="location_id" groups="stock.group_stock_user"/><field name="company_id" groups="base.group_multi_company"/><field name="company_id" invisible="1"/></group>
+                    </group>
+                    <group string="Requests from occupants">
+                        <group><field name="public_requests"/><field name="email_updates"/></group>
+                        <group><field name="reopen_days"/></group>
+                    </group>
+                    <notebook>
+                        <page string="Buildings"><field name="building_ids"><tree><field name="code"/><field name="name"/><field name="usage"/><field name="area" optional="show"/></tree></field></page>
+                        <page string="Notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="action_cafm_site" model="ir.actions.act_window">
+        <field name="name">Sites</field><field name="res_model">cafm.site</field><field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add your first site</p><p>A site is an address with one or more buildings. It holds the working hours and the time zone for the targets.</p></field>
+    </record>
+
+    <record id="view_cafm_building_kanban" model="ir.ui.view">
+        <field name="name">cafm.building.kanban</field><field name="model">cafm.building</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates><t t-name="kanban-box"><div class="oe_kanban_global_click">
+                    <div class="d-flex justify-content-between"><field name="name" class="fw-bold fs-5"/><field name="code" class="text-muted"/></div>
+                    <field name="site_id"/>
+                    <field name="usage" class="text-muted"/>
+                    <div class="d-flex justify-content-between mt-2"><span><field name="space_count"/> spaces</span><span><field name="equipment_count"/> equipment</span>
+                        <span class="fw-bold"><field name="order_count"/> open orders</span></div>
+                </div></t></templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_cafm_building_list" model="ir.ui.view">
+        <field name="name">cafm.building.list</field><field name="model">cafm.building</field>
+        <field name="arch" type="xml">
+            <tree><field name="code"/><field name="name"/><field name="site_id"/><field name="usage"/><field name="area" optional="show" sum="Area"/><field name="space_count" string="Spaces"/><field name="equipment_count" string="Equipment"/>
+                <field name="order_count"/><field name="currency_id" column_invisible="1"/><field name="cost_year" groups="scidecs_cafm.group_cafm_manager"/></tree>
+        </field>
+    </record>
+    <record id="view_cafm_building_form" model="ir.ui.view">
+        <field name="name">cafm.building.form</field><field name="model">cafm.building</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_print_labels" type="object" string="Print Label" groups="scidecs_cafm.group_cafm_coordinator"/>
+                    <button name="action_new_qr" type="object" string="New QR Code" confirm="The label on the wall will stop working. Go on?" groups="scidecs_cafm.group_cafm_coordinator"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_spaces" type="object" class="oe_stat_button" icon="fa-cube"><field name="space_count" widget="statinfo" string="Spaces"/></button>
+                        <button name="action_equipment" type="object" class="oe_stat_button" icon="fa-cogs"><field name="equipment_count" widget="statinfo" string="Equipment"/></button>
+                        <button name="action_orders" type="object" class="oe_stat_button" icon="fa-wrench"><field name="order_count" widget="statinfo" string="Open Orders"/></button>
+                    </div>
+                    <field name="active" invisible="1"/><field name="currency_id" invisible="1"/><field name="company_id" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="For example Tower A"/></h1></div>
+                    <group>
+                        <group><field name="code"/><field name="site_id"/><field name="usage"/></group>
+                        <group><field name="area"/><field name="year_built"/><field name="cost_year" groups="scidecs_cafm.group_cafm_manager"/><field name="qr_url" widget="CopyClipboardChar" groups="scidecs_cafm.group_cafm_technician"/></group>
+                    </group>
+                    <notebook>
+                        <page string="Floors"><field name="floor_ids"><tree editable="bottom"><field name="level"/><field name="name"/></tree></field></page>
+                        <page string="Papers" groups="scidecs_cafm.group_cafm_technician"><field name="document_ids" context="{'default_building_id': id}">
+                            <tree decoration-danger="state == 'expired'" decoration-warning="state == 'soon'"><field name="name"/><field name="number"/><field name="expires_on"/><field name="state"/></tree></field></page>
+                        <page string="Notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="action_cafm_building" model="ir.actions.act_window">
+        <field name="name">Buildings</field><field name="res_model">cafm.building</field><field name="view_mode">kanban,tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add your first building</p><p>To look around first, open Configuration, Example Building.</p></field>
+    </record>
+
+    <record id="view_cafm_space_list" model="ir.ui.view">
+        <field name="name">cafm.space.list</field><field name="model">cafm.space</field>
+        <field name="arch" type="xml">
+            <tree><field name="building_id"/><field name="floor_id"/><field name="code"/><field name="name"/><field name="type_id"/><field name="contact_id" optional="show"/><field name="area" optional="show" sum="Area"/>
+                <field name="state" widget="badge" decoration-success="state == 'used'" decoration-warning="state == 'closed'"/></tree>
+        </field>
+    </record>
+    <record id="view_cafm_space_form" model="ir.ui.view">
+        <field name="name">cafm.space.form</field><field name="model">cafm.space</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_print_labels" type="object" string="Print Label" groups="scidecs_cafm.group_cafm_coordinator"/>
+                    <button name="action_new_qr" type="object" string="New QR Code" confirm="The label on the door will stop working. Go on?" groups="scidecs_cafm.group_cafm_coordinator"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box"><button name="action_orders" type="object" class="oe_stat_button" icon="fa-wrench"><field name="order_count" widget="statinfo" string="Work Orders"/></button></div>
+                    <field name="active" invisible="1"/><field name="company_id" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="For example Meeting Room 2"/></h1></div>
+                    <group>
+                        <group><field name="code"/><field name="building_id"/><field name="floor_id"/><field name="type_id"/><field name="state"/></group>
+                        <group><field name="contact_id"/><field name="area"/><field name="seats"/><field name="qr_url" widget="CopyClipboardChar" groups="scidecs_cafm.group_cafm_technician"/></group>
+                    </group>
+                    <notebook>
+                        <page string="Equipment"><field name="equipment_ids" readonly="1"><tree><field name="code"/><field name="name"/><field name="category_id"/><field name="state"/></tree></field></page>
+                        <page string="Notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="view_cafm_space_search" model="ir.ui.view">
+        <field name="name">cafm.space.search</field><field name="model">cafm.space</field>
+        <field name="arch" type="xml">
+            <search><field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]" string="Space"/><field name="building_id"/><field name="contact_id"/>
+                <filter name="empty" string="Empty" domain="[('state', '=', 'empty')]"/>
+                <group><filter name="by_building" string="Building" context="{'group_by': 'building_id'}"/><filter name="by_floor" string="Floor" context="{'group_by': 'floor_id'}"/><filter name="by_type" string="Type" context="{'group_by': 'type_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_cafm_space" model="ir.actions.act_window">
+        <field name="name">Spaces</field><field name="res_model">cafm.space</field><field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add rooms, apartments or shops</p><p>Every space has a QR label for its door. Many spaces? Use Import records.</p></field>
+    </record>
+
+    <record id="view_cafm_equipment_kanban" model="ir.ui.view">
+        <field name="name">cafm.equipment.kanban</field><field name="model">cafm.equipment</field>
+        <field name="arch" type="xml">
+            <kanban><templates><t t-name="kanban-box"><div class="oe_kanban_global_click">
+                <div class="d-flex justify-content-between"><field name="name" class="fw-bold"/><field name="code" class="text-muted"/></div>
+                <field name="building_id"/><field name="space_id" class="text-muted"/>
+                <div class="d-flex justify-content-between mt-1"><field name="state" widget="badge" decoration-success="state == 'ok'" decoration-warning="state == 'limited'" decoration-danger="state == 'down'"/>
+                    <span invisible="not open_count"><field name="open_count"/> open</span></div>
+            </div></t></templates></kanban>
+        </field>
+    </record>
+    <record id="view_cafm_equipment_list" model="ir.ui.view">
+        <field name="name">cafm.equipment.list</field><field name="model">cafm.equipment</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'retired'"><field name="code"/><field name="name"/><field name="category_id"/><field name="building_id"/><field name="space_id" optional="show"/><field name="maker" optional="hide"/><field name="serial" optional="hide"/>
+                <field name="warranty_until" optional="show"/><field name="replace_on" optional="hide"/><field name="open_count" string="Open Jobs" width="100px"/><field name="breakdown_count" string="Breakdowns" width="110px" optional="show"/>
+                <field name="currency_id" column_invisible="1"/><field name="cost_total" optional="show" groups="scidecs_cafm.group_cafm_manager"/>
+                <field name="state" widget="badge" decoration-success="state == 'ok'" decoration-warning="state == 'limited'" decoration-danger="state == 'down'"/></tree>
+        </field>
+    </record>
+    <record id="view_cafm_equipment_form" model="ir.ui.view">
+        <field name="name">cafm.equipment.form</field><field name="model">cafm.equipment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_print_labels" type="object" string="Print Label" groups="scidecs_cafm.group_cafm_coordinator"/>
+                    <button name="action_new_qr" type="object" string="New QR Code" confirm="The label on the machine will stop working. Go on?" groups="scidecs_cafm.group_cafm_coordinator"/>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_orders" type="object" class="oe_stat_button" icon="fa-wrench"><field name="order_count" widget="statinfo" string="Work Orders"/></button>
+                    </div>
+                    <field name="active" invisible="1"/><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="id" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="For example Air conditioner, reception"/></h1></div>
+                    <group>
+                        <group string="Place"><field name="code"/><field name="category_id"/><field name="building_id"/><field name="floor_id"/><field name="space_id"/><field name="parent_id"/><field name="critical"/></group>
+                        <group string="Machine"><field name="maker"/><field name="model"/><field name="serial"/><field name="supplier_id"/><field name="installed_on"/><field name="warranty_until"/>
+                            <field name="price" groups="scidecs_cafm.group_cafm_manager"/><label for="expected_years"/><div><field name="expected_years" class="oe_inline"/> <span invisible="not replace_on">until <field name="replace_on" class="oe_inline"/></span></div></group>
+                    </group>
+                    <group>
+                        <group string="Meter"><field name="has_meter"/><field name="meter_unit" invisible="not has_meter"/><field name="meter_value" invisible="not has_meter"/></group>
+                        <group string="So Far"><field name="open_count"/><field name="breakdown_count"/><field name="cost_total" groups="scidecs_cafm.group_cafm_manager"/><field name="qr_url" widget="CopyClipboardChar" groups="scidecs_cafm.group_cafm_technician"/></group>
+                    </group>
+                    <notebook>
+                        <page string="Planned Maintenance" groups="scidecs_cafm.group_cafm_technician"><field name="plan_line_ids" readonly="1"><tree><field name="plan_id"/><field name="next_date"/><field name="next_meter" optional="show"/><field name="done_on"/><field name="order_id"/></tree></field></page>
+                        <page string="Readings" invisible="not has_meter" groups="scidecs_cafm.group_cafm_technician"><field name="meter_ids" context="{'default_equipment_id': id}">
+                            <tree editable="top"><field name="read_on" readonly="id"/><field name="value" readonly="id"/><field name="new_meter" readonly="id"/><field name="user_id" optional="show"/><field name="order_id" optional="show"/><field name="id" column_invisible="1"/></tree></field></page>
+                        <page string="Papers" groups="scidecs_cafm.group_cafm_technician"><field name="document_ids" context="{'default_equipment_id': id, 'default_needed': False}">
+                            <tree decoration-danger="state == 'expired'" decoration-warning="state == 'soon'"><field name="name"/><field name="number"/><field name="expires_on"/><field name="state"/></tree></field></page>
+                        <page string="Contracts" groups="scidecs_cafm.group_cafm_technician"><field name="contract_ids" readonly="1"><tree><field name="name"/><field name="contractor_id"/><field name="cover"/><field name="end_on"/><field name="state"/></tree></field></page>
+                        <page string="Components" invisible="not child_ids"><field name="child_ids" readonly="1"><tree><field name="code"/><field name="name"/><field name="state"/></tree></field></page>
+                        <page string="Notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="view_cafm_equipment_search" model="ir.ui.view">
+        <field name="name">cafm.equipment.search</field><field name="model">cafm.equipment</field>
+        <field name="arch" type="xml">
+            <search><field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('code', 'ilike', self), ('serial', 'ilike', self)]" string="Equipment"/><field name="building_id"/><field name="space_id"/><field name="category_id"/><field name="supplier_id"/>
+                <filter name="down" string="Out of Order" domain="[('state', '=', 'down')]"/><filter name="warranty" string="Under Warranty" domain="[('in_warranty', '=', True)]"/><filter name="critical" string="Critical" domain="[('critical', '=', True)]"/>
+                <filter name="in_use" string="Not Retired" domain="[('state', '!=', 'retired')]"/>
+                <group><filter name="by_building" string="Building" context="{'group_by': 'building_id'}"/><filter name="by_category" string="Category" context="{'group_by': 'category_id'}"/><filter name="by_state" string="Condition" context="{'group_by': 'state'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_cafm_equipment" model="ir.actions.act_window">
+        <field name="name">Equipment</field><field name="res_model">cafm.equipment</field><field name="view_mode">tree,kanban,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add the machines you look after</p><p>Print the QR labels from the list: choose the machines, then Print.</p></field>
+    </record>
+
+    <record id="view_cafm_document_form" model="ir.ui.view">
+        <field name="name">cafm.document.form</field><field name="model">cafm.document</field>
+        <field name="arch" type="xml">
+            <form><sheet><group>
+                <group><field name="name"/><field name="number"/><field name="file" filename="file_name"/><field name="file_name" invisible="1"/><field name="needed" invisible="building_id or equipment_id"/></group>
+                <group><field name="issued_on"/><field name="expires_on"/><field name="remind_days"/><field name="state"/></group>
+                <group string="Belongs to"><field name="building_id"/><field name="equipment_id"/><field name="contractor_id"/><field name="worker_id"/></group>
+            </group></sheet></form>
+        </field>
+    </record>
+    <record id="view_cafm_document_list" model="ir.ui.view">
+        <field name="name">cafm.document.list</field><field name="model">cafm.document</field>
+        <field name="arch" type="xml">
+            <tree><field name="name"/><field name="owner"/><field name="number" optional="show"/><field name="issued_on" optional="hide"/><field name="expires_on"/>
+                <field name="state" widget="badge" decoration-danger="state == 'expired'" decoration-warning="state == 'soon'" decoration-success="state == 'valid'"/></tree>
+        </field>
+    </record>
+    <record id="view_cafm_document_search" model="ir.ui.view">
+        <field name="name">cafm.document.search</field><field name="model">cafm.document</field>
+        <field name="arch" type="xml">
+            <search><field name="name"/><field name="contractor_id"/><field name="equipment_id"/>
+                <filter name="due" string="Expired or Soon" domain="[('remind_on', '&lt;=', context_today().strftime('%Y-%m-%d'))]"/></search>
+        </field>
+    </record>
+    <record id="action_cafm_document" model="ir.actions.act_window">
+        <field name="name">Papers</field><field name="res_model">cafm.document</field><field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Certificates, insurance, permits and manuals</p><p>With an expiry date you are reminded in time.</p></field>
+    </record>
+</odoo>

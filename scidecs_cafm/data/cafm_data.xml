@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+    <record id="seq_cafm_order" model="ir.sequence"><field name="name">Work orders</field><field name="code">cafm.order</field><field name="prefix">WO%(y)s-</field><field name="padding">5</field><field name="company_id" eval="False"/></record>
+    <record id="seq_cafm_equipment" model="ir.sequence"><field name="name">Equipment numbers</field><field name="code">cafm.equipment</field><field name="prefix">EQ-</field><field name="padding">4</field><field name="company_id" eval="False"/></record>
+
+    <record id="service_air" model="cafm.service"><field name="name">Heating and cooling</field><field name="sequence">10</field></record>
+    <record id="service_electric" model="cafm.service"><field name="name">Electricity and light</field><field name="sequence">20</field></record>
+    <record id="service_water" model="cafm.service"><field name="name">Water and drains</field><field name="sequence">30</field></record>
+    <record id="service_lift" model="cafm.service"><field name="name">Lifts</field><field name="sequence">40</field><field name="priority">2</field></record>
+    <record id="service_door" model="cafm.service"><field name="name">Doors, locks and windows</field><field name="sequence">50</field></record>
+    <record id="service_fire" model="cafm.service"><field name="name">Fire safety</field><field name="sequence">60</field><field name="priority">2</field></record>
+    <record id="service_clean" model="cafm.service"><field name="name">Cleaning</field><field name="sequence">70</field></record>
+    <record id="service_other" model="cafm.service"><field name="name">Something else</field><field name="sequence">90</field></record>
+
+    <record id="category_air" model="cafm.equipment.category"><field name="name">Air conditioning (HVAC)</field><field name="service_id" ref="service_air"/></record>
+    <record id="category_boiler" model="cafm.equipment.category"><field name="name">Boiler and water heater</field><field name="service_id" ref="service_air"/></record>
+    <record id="category_generator" model="cafm.equipment.category"><field name="name">Generator (DG set)</field><field name="service_id" ref="service_electric"/></record>
+    <record id="category_panel" model="cafm.equipment.category"><field name="name">Electrical panel</field><field name="service_id" ref="service_electric"/></record>
+    <record id="category_pump" model="cafm.equipment.category"><field name="name">Pump</field><field name="service_id" ref="service_water"/></record>
+    <record id="category_treatment" model="cafm.equipment.category"><field name="name">Water treatment (STP, WTP)</field><field name="service_id" ref="service_water"/></record>
+    <record id="category_lift" model="cafm.equipment.category"><field name="name">Lift</field><field name="service_id" ref="service_lift"/></record>
+    <record id="category_fire" model="cafm.equipment.category"><field name="name">Fire alarm, pump and extinguisher</field><field name="service_id" ref="service_fire"/></record>
+
+    <record id="type_office" model="cafm.space.type"><field name="name">Office</field></record>
+    <record id="type_meeting" model="cafm.space.type"><field name="name">Meeting room</field></record>
+    <record id="type_home" model="cafm.space.type"><field name="name">Apartment</field></record>
+    <record id="type_shop" model="cafm.space.type"><field name="name">Shop</field></record>
+    <record id="type_ward" model="cafm.space.type"><field name="name">Ward or patient room</field></record>
+    <record id="type_parking" model="cafm.space.type"><field name="name">Parking</field></record>
+    <record id="type_shared" model="cafm.space.type"><field name="name">Shared area</field></record>
+    <record id="type_toilet" model="cafm.space.type"><field name="name">Toilet</field></record>
+    <record id="type_plant" model="cafm.space.type"><field name="name">Plant room</field></record>
+    <record id="type_store" model="cafm.space.type"><field name="name">Store</field></record>
+
+    <record id="hold_part" model="cafm.hold.reason"><field name="name">Waiting for a part</field><field name="sequence">10</field></record>
+    <record id="hold_access" model="cafm.hold.reason"><field name="name">No access to the room</field><field name="sequence">20</field><field name="stops_clock" eval="True"/></record>
+    <record id="hold_approval" model="cafm.hold.reason"><field name="name">Waiting for approval</field><field name="sequence">30</field><field name="stops_clock" eval="True"/></record>
+    <record id="hold_contractor" model="cafm.hold.reason"><field name="name">Waiting for a contractor</field><field name="sequence">40</field></record>
+
+    <record id="target_low" model="cafm.target"><field name="priority">0</field><field name="response_hours">16</field><field name="completion_hours">80</field><field name="company_id" eval="False"/></record>
+    <record id="target_normal" model="cafm.target"><field name="priority">1</field><field name="response_hours">8</field><field name="completion_hours">24</field><field name="company_id" eval="False"/></record>
+    <record id="target_high" model="cafm.target"><field name="priority">2</field><field name="response_hours">2</field><field name="completion_hours">8</field><field name="company_id" eval="False"/></record>
+    <record id="target_emergency" model="cafm.target"><field name="priority">3</field><field name="response_hours">1</field><field name="completion_hours">4</field><field name="clock">always</field><field name="company_id" eval="False"/></record>
+
+    <record id="checklist_air" model="cafm.checklist">
+        <field name="name">Air conditioner, every 3 months</field>
+        <field name="point_ids" eval="[(0, 0, {'sequence': 1, 'name': 'Filters cleaned or replaced'}), (0, 0, {'sequence': 2, 'name': 'Drain runs freely'}),
+            (0, 0, {'sequence': 3, 'name': 'Coil and fan clean, no unusual noise'}),
+            (0, 0, {'sequence': 4, 'name': 'Air temperature at the outlet', 'kind': 'number', 'unit': '°C', 'limited': True, 'low': 8, 'high': 16}),
+            (0, 0, {'sequence': 5, 'name': 'Remarks', 'kind': 'text', 'required': False})]"/>
+    </record>
+    <record id="checklist_generator" model="cafm.checklist">
+        <field name="name">Generator, regular service</field>
+        <field name="point_ids" eval="[(0, 0, {'sequence': 1, 'name': 'Oil and oil filter changed'}), (0, 0, {'sequence': 2, 'name': 'Coolant level and leaks'}), (0, 0, {'sequence': 3, 'name': 'Fuel filter and fuel lines'}),
+            (0, 0, {'sequence': 4, 'name': 'Battery voltage', 'kind': 'number', 'unit': 'V', 'limited': True, 'low': 12.4, 'high': 14.4}), (0, 0, {'sequence': 5, 'name': 'Test run under load'})]"/>
+    </record>
+    <record id="checklist_treatment" model="cafm.checklist">
+        <field name="name">Water treatment plant, round</field>
+        <field name="point_ids" eval="[(0, 0, {'sequence': 1, 'name': 'Pumps and blowers run, no unusual noise'}), (0, 0, {'sequence': 2, 'name': 'No leaks, no overflow'}),
+            (0, 0, {'sequence': 3, 'name': 'pH, treated water', 'kind': 'number', 'unit': 'pH'}), (0, 0, {'sequence': 4, 'name': 'Flow meter', 'kind': 'number', 'unit': 'm³'}),
+            (0, 0, {'sequence': 5, 'name': 'Remarks', 'kind': 'text', 'required': False})]"/>
+    </record>
+    <record id="checklist_round" model="cafm.checklist">
+        <field name="name">Walk through the building</field>
+        <field name="point_ids" eval="[(0, 0, {'sequence': 1, 'name': 'Escape routes free, exit signs lit'}), (0, 0, {'sequence': 2, 'name': 'Extinguishers in place and in date'}), (0, 0, {'sequence': 3, 'name': 'Lights in stairs and corridors'}),
+            (0, 0, {'sequence': 4, 'name': 'No water leaks'}), (0, 0, {'sequence': 5, 'name': 'Doors close by themselves'}), (0, 0, {'sequence': 6, 'name': 'Remarks', 'kind': 'text', 'required': False})]"/>
+    </record>
+
+    <record id="cron_cafm_plan" model="ir.cron">
+        <field name="name">Facilities: make planned work orders</field><field name="model_id" ref="model_cafm_plan"/><field name="state">code</field><field name="code">model._cron_make_orders()</field>
+        <field name="interval_number">1</field><field name="interval_type">days</field><field name="numbercall">-1</field><field name="user_id" ref="base.user_root"/>
+    </record>
+    <record id="cron_cafm_late" model="ir.cron">
+        <field name="name">Facilities: tell the desk about missed targets</field><field name="model_id" ref="model_cafm_order"/><field name="state">code</field><field name="code">model._cron_late()</field>
+        <field name="interval_number">1</field><field name="interval_type">hours</field><field name="numbercall">-1</field><field name="user_id" ref="base.user_root"/>
+    </record>
+    <record id="cron_cafm_daily" model="ir.cron">
+        <field name="name">Facilities: papers, contracts and closing of done work</field><field name="model_id" ref="model_cafm_order"/><field name="state">code</field>
+        <field name="code">model._cron_close()
+env["cafm.document"]._cron_reminders()</field>
+        <field name="interval_number">1</field><field name="interval_type">days</field><field name="numbercall">-1</field><field name="user_id" ref="base.user_root"/>
+    </record>
+  </data>
+</odoo>
