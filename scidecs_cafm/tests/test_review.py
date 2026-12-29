@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Cases a second reader of the code asked for."""
 import io
-from datetime import timedelta
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 from PIL import Image, MpoImagePlugin  # noqa: F401 - so that the test can write one
@@ -10,6 +10,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
+from ..models import cafm_target, compat
 from .common import PHOTO, CafmCase
 from .test_pages import PageCase
 
@@ -27,10 +28,33 @@ class TestReview(CafmCase):
         return self.env["cafm.plan"].create({"name": "Service", "every": 6, "lead_days": 0, "line_ids": [(0, 0, {"equipment_id": (item or self.unit).id, "next_date": self._today()})], **vals})
 
     def test_old_time_zone_names(self):
-        self.desk.tz = "Asia/Calcutta"
-        site = self.env["cafm.site"].with_user(self.desk).create({"name": "Old Name", "code": "ON"})
-        self.assertEqual(site.tz, "Asia/Calcutta")
-        self.assertTrue(self.env["cafm.order"].create({"subject": "x", "site_id": site.id}).complete_by)
+        """With and without the old names in the list of the server. The user got the name on another server or version."""
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE res_partner SET tz = 'Asia/Calcutta' WHERE id = %s", [self.desk.partner_id.id])
+        self.env.invalidate_all()
+        self.assertEqual(self.desk.tz, "Asia/Calcutta")
+        new = [(name, name) for name in ("UTC", "Asia/Kolkata", "Europe/Paris")]
+        reported = self._at(0, 8)
+        for names, expected in ((new, "Asia/Kolkata"), (new + [("Asia/Calcutta", "Asia/Calcutta")], "Asia/Calcutta")):
+            with self.subTest(expected=expected), patch.object(cafm_target, "_tz_get", lambda records, names=names: names):
+                site = self.env["cafm.site"].with_user(self.desk).create({"name": "Old Name", "code": "ON%s" % len(names)})
+                self.assertEqual(site.tz, expected)
+                same = self.env["cafm.site"].create({"name": "New Name", "code": "NN%s" % len(names), "tz": "Asia/Kolkata"})
+                orders = [self.env["cafm.order"].create({"subject": "x", "site_id": place.id, "reported_on": reported}) for place in (site, same)]
+                self.assertTrue(orders[0].complete_by)
+                self.assertEqual(orders[0].complete_by, orders[1].complete_by)
+                self.assertEqual(self.env["cafm.order"]._today(site), self.env["cafm.order"]._today(same))
+        # A site that was stored under an old name keeps its clock where only the new one is known
+        moment, real = datetime(2026, 6, 1, 0, 0), compat._load_zone
+
+        def modern(name):
+            if name == "Asia/Calcutta" or name == "Mars/Base":
+                raise KeyError(name)
+            return real(name)
+        for loader in (real, modern):
+            with patch.object(compat, "_load_zone", loader):
+                self.assertEqual(compat.to_local(moment, "Asia/Calcutta").strftime("%H:%M"), "05:30")
+                self.assertEqual(compat.to_local(moment, "Mars/Base").strftime("%H:%M"), "00:00")
 
     def test_moved_machine_keeps_its_plan(self):
         plan = self._plan()

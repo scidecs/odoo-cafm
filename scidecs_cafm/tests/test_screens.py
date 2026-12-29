@@ -24,7 +24,9 @@ class TestScreens(CafmCase):
                 with self.subTest(user=user.login, menu=menu.name):
                     shown = env[action.res_model].get_views(views + [(False, "search")])
                     if action.target != "new":
-                        names = [name for name in shown["models"][action.res_model]["fields"]]
+                        known = shown["models"][action.res_model]
+                        names = list(known.get("fields", known))  # Odoo 17 gives the fields without this step in between
+                        self.assertTrue(names)
                         domain = eval(action.domain, {"uid": user.id}) if action.domain else []
                         env[action.res_model].search(domain, limit=5).read(names)
                         env[action.res_model].with_context(active_test=False).search([], limit=3).read(names)

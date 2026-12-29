@@ -6,7 +6,7 @@ from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.addons.base.models.res_partner import _tz_get
 
-from .compat import add_working_hours, working_hours_between
+from .compat import OLD_ZONES, add_working_hours, working_hours_between
 
 PRIORITIES = [("0", "Low"), ("1", "Normal"), ("2", "High"), ("3", "Emergency")]
 
@@ -14,6 +14,16 @@ PRIORITIES = [("0", "Low"), ("1", "Normal"), ("2", "High"), ("3", "Emergency")]
 def timezones(records):
     """The list users choose from too, with old names such as Asia/Calcutta that browsers still report."""
     return _tz_get(records)
+
+
+def usual_timezone(records):
+    """Of the user or else of the company, under a name that this server lists."""
+    known = dict(timezones(records))
+    for name in (records.env.user.tz, records.env.company.partner_id.tz):
+        for candidate in (name, OLD_ZONES.get(name)):
+            if candidate in known:
+                return candidate
+    return "UTC"
 
 
 class CafmTarget(models.Model):

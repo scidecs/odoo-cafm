@@ -62,6 +62,14 @@ def refuse_values(records, vals, protected=()):
             raise AccessError(records.env._("%s can't be typed in. The app fills it in.", field._description_string(records.env)))
 
 
+def drop_empty_chatter(vals):
+    """Odoo 17 sends the lists of the message area with every new record, also when they are empty. Values in them stay, and are refused."""
+    def empty(value):
+        return not value or (isinstance(value, (list, tuple)) and all(command and (command[0] == 5 or (command[0] == 6 and not command[2])) for command in value))
+    for name in [name for name in vals if name.startswith(("message_", "activity_")) and empty(vals[name])]:
+        vals.pop(name)
+
+
 def without_defaults(records, names):
     """``default_...`` keys in the context of a call are values too: drop those for ``names`` and for worked out fields."""
     def allowed(key):
@@ -119,13 +127,30 @@ def move_uom_field(env):
 
 
 # ---------------------------------------------------------------------- working hours
-def zone(name):
-    """The kind of time zone object this Odoo version works with."""
+# Browsers still report these old names, and some servers know only the new ones.
+OLD_ZONES = {
+    "Asia/Calcutta": "Asia/Kolkata", "Asia/Katmandu": "Asia/Kathmandu", "Asia/Rangoon": "Asia/Yangon", "Asia/Saigon": "Asia/Ho_Chi_Minh", "Asia/Dacca": "Asia/Dhaka",
+    "Europe/Kiev": "Europe/Kyiv", "America/Buenos_Aires": "America/Argentina/Buenos_Aires", "Atlantic/Faeroe": "Atlantic/Faroe",
+}
+
+
+def _load_zone(name):
     if ODOO_MAJOR >= 20:
         from zoneinfo import ZoneInfo
-        return ZoneInfo(name or "UTC")
+        return ZoneInfo(name)
     import pytz
-    return pytz.timezone(name or "UTC")
+    return pytz.timezone(name)
+
+
+def zone(name):
+    """The kind of time zone object this Odoo version works with. A name this server doesn't know counts as UTC, as in Odoo itself."""
+    for known in (name, OLD_ZONES.get(name)):
+        if known:
+            try:
+                return _load_zone(known)
+            except (KeyError, ValueError, OSError):  # both libraries raise a KeyError for an unknown name
+                continue
+    return _load_zone("UTC")
 
 
 def to_local(moment, tz_name):

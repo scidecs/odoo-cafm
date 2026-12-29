@@ -94,6 +94,16 @@ class TestRights(CafmCase):
             with self.assertRaises(AccessError):
                 check.write(vals)
 
+    def test_lists_of_the_message_area(self):
+        """Odoo 17 sends them with every new record. Empty ones are fine, a message or follower in them is not."""
+        Order = self.env["cafm.order"].with_user(self.requester)
+        base = {"subject": "Cold", "site_id": self.site.id}
+        order = Order.create({**base, "message_ids": [], "message_follower_ids": [(6, 0, [])], "activity_ids": [(5, 0, 0)]})
+        self.assertEqual(order.sudo().requested_by_id, self.requester)
+        for extra in ({"message_ids": [(0, 0, {"body": "x"})]}, {"message_follower_ids": [(0, 0, {"partner_id": self.boss.partner_id.id})]}, {"activity_ids": [(4, 1)]}):
+            with self.assertRaises(AccessError):
+                Order.create({**base, **extra})
+
     def test_values_nobody_types(self):
         order = self._order()
         for user in (self.tech, self.desk, self.boss):

@@ -3,7 +3,7 @@ from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 from .compat import refuse_values, sql_constraints, use_new_icons, without_defaults
-from .cafm_target import timezones
+from .cafm_target import timezones, usual_timezone
 
 MANAGER = "scidecs_cafm.group_cafm_manager"
 
@@ -39,7 +39,7 @@ class CafmSite(models.Model):
     calendar_id = fields.Many2one("resource.calendar", string="Working Hours", required=True, default=lambda self: self.env.company.resource_calendar_id,
                                   domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
                                   help="Targets count these hours. Public holidays entered there are left out.")
-    tz = fields.Selection(timezones, string="Time Zone", required=True, default=lambda self: self.env.user.tz or self.env.company.partner_id.tz or "UTC")
+    tz = fields.Selection(timezones, string="Time Zone", required=True, default=usual_timezone)
     location_id = fields.Many2one("stock.location", string="Store for Parts", domain="[('usage', '=', 'internal'), ('company_id', 'in', (False, company_id))]",
                                   help="Parts for work orders leave this place. Empty: the stock of the first warehouse.")
     email_updates = fields.Boolean(string="Email the Requester", default=True, help="When a request arrives and when the work is done, if an email address was given.")

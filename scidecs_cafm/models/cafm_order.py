@@ -7,7 +7,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .cafm_place import MANAGER
 from .cafm_target import PRIORITIES
-from .compat import add_todo, aggregator, check_access, refuse_values, to_local, to_utc, use_new_icons, without_defaults, zone
+from .compat import add_todo, aggregator, check_access, drop_empty_chatter, refuse_values, to_local, to_utc, use_new_icons, without_defaults, zone
 
 COORDINATOR, TECHNICIAN = "scidecs_cafm.group_cafm_coordinator", "scidecs_cafm.group_cafm_technician"
 STATES = [("new", "New"), ("assigned", "Assigned"), ("progress", "In Progress"), ("hold", "On Hold"), ("done", "Done"), ("closed", "Closed"), ("cancelled", "Cancelled")]
@@ -294,6 +294,7 @@ class CafmOrder(models.Model):
         vals_list = [dict(vals) for vals in vals_list]
         if not self.env.su:
             for vals in vals_list:
+                drop_empty_chatter(vals)
                 refuse_values(self, vals, OWN_STEPS)
                 strange = set() if desk else set(vals) - REPORT_FIELDS - {"requested_by_id", "requester"}
                 if strange or (not desk and vals.get("requested_by_id", self.env.uid) != self.env.uid):
@@ -683,7 +684,7 @@ class CafmOrder(models.Model):
     @api.model
     def _today(self, site):
         """The date at the site, which can differ from the date of the server."""
-        return fields.Date.context_today(self.with_context(tz=site.tz))
+        return fields.Date.context_today(self.with_context(tz=str(zone(site.tz))))
 
     def _start_of_day(self, site, day):
         return self._clock_time(site, day, time(0, 0))
