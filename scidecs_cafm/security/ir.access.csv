@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_cafm_usage_settings,cafm.usage.settings,cafm.usage.settings,base.group_system,crud,
