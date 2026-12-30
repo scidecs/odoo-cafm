@@ -9,8 +9,13 @@ Buildings, spaces and equipment, requests by QR code, work orders with targets i
 and meter, a phone page for technicians, contractors with AMC contracts and papers, parts from stock,
 and costs by building. For office parks, malls, hospitals and housing societies.
 Free, for Odoo 17, 18, 19 and 20, Community and Enterprise.
+
+What this app sends: nothing, until an administrator allows it. It then sends Scidecs, once a day and after an update,
+an install ID, the Odoo address, company names and country, Odoo and app versions, user counts, record counts for this app and an alert contact if you entered one.
+Never buildings, equipment, people, requests, photos, contracts or amounts. Scidecs may look up public information about your company to understand who uses its apps.
+Privacy policy: www.scidecs.com/privacy
 """,
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "category": "Services",
     "author": "Scidecs",
     "maintainer": "Scidecs",
